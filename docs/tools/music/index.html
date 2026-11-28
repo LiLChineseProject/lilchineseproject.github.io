@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e13">
+  <meta name="description" content="AURA：独立的本地网页音乐播放器，收藏游戏音乐，在画面与频谱中沉浸聆听。">
+  <title>AURA · 你的音乐空间</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="home-glass.css">
+  <link rel="stylesheet" href="focus.css">
+  <link rel="stylesheet" href="space-layout.css">
+  <link rel="stylesheet" href="playlist.css">
+  <script src="catalog.js" defer></script>
+  <script src="playlist.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="sample-spectrum.js" defer></script>
+  <script src="spectrum.js" defer></script>
+  <script src="focus.js" defer></script>
+</head>
+<body>
+  <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/></symbol>
+    <symbol id="i-disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3a9 9 0 0 1 9 9"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.8a5.5 5.5 0 0 0-7.8 0L12 5.9l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.4a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7zM19 5v14"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m19 5-10 7 10 7zM5 5v14"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h3c6 0 6 12 12 12h4M3 18h3c6 0 6-12 12-12h4M18 2l4 4-4 4M18 14l4 4-4 4"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></symbol>
+    <symbol id="i-repeat-one" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3M11 11l2-2v6"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6m0-6-5 6"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 6h16M4 11h11M4 16h8m4-2 5 3-5 3z"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5 19 19M19 5 5 19"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2M3 14h4v7H5a2 2 0 0 1-2-2zm18 0h-4v7h2a2 2 0 0 0 2-2z"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></symbol>
+  </svg>
+
+  <div class="app-backdrop" id="appBackdrop" aria-hidden="true"></div>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="主导航">
+      <div class="brand"><span class="brand-mark"><span></span></span><span>AURA<span class="brand-dot">.</span><small>YOUR SOUND SPACE</small></span></div>
+      <div class="nav-caption">你的空间</div>
+      <nav class="side-nav" aria-label="页面">
+        <button class="nav-link is-active" data-view="home"><svg><use href="#i-home"/></svg><span>首页</span></button>
+      </nav>
+      <div class="nav-caption nav-caption-library">我的音乐</div>
+      <nav class="side-nav" aria-label="曲库">
+        <button class="nav-link" data-view="library"><svg><use href="#i-disc"/></svg><span>音乐库</span><span class="nav-count" id="libraryCount">1</span></button>
+        <button class="nav-link" data-view="favorites"><svg><use href="#i-heart"/></svg><span>我喜欢</span></button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-library-note"><span class="library-note-dot"></span><span><strong id="sidebarTrackCount">198 首音频</strong><small>你的私人声音空间</small></span></div>
+    </aside>
+
+    <main class="content" id="mainContent">
+      <header class="topbar">
+        <div class="topbar-mobile-brand"><span class="brand-mark"><span></span></span><strong>AURA<span class="brand-dot">.</span></strong></div>
+        <label class="search-box"><svg><use href="#i-search"/></svg><input id="searchInput" type="search" placeholder="搜索你的音乐" autocomplete="off" aria-label="搜索音乐"><kbd>/</kbd></label>
+        <div class="top-actions"><a class="top-actions-link" href="https://lilchineseproject.github.io/tools/" aria-label="返回功能站" title="返回功能站">功能站</a><button class="add-button" data-action="import"><svg><use href="#i-plus"/></svg><span>添加音乐</span></button></div>
+      </header>
+
+      <section class="view is-active" id="view-home" aria-labelledby="homeTitle">
+        <div class="page-kicker"><span class="kicker-line"></span> YOUR SOUND SPACE</div>
+        <div class="welcome-row"><div><h1 id="homeTitle">晚上好，<em>听点喜欢的。</em></h1><p>在熟悉的画面里，找回这首歌的心情。</p></div><span class="date-stamp" id="todayStamp"></span></div>
+        <div class="hero-card" id="heroCard">
+          <div class="hero-copy"><div class="hero-label"><span class="hero-label-dot"></span> 当前歌曲</div><div class="hero-content"><span class="hero-overline">NOW PLAYING</span><h2 id="heroTitle">10℃ (LOOP)</h2><p id="heroArtist">しゃろう</p><div class="hero-buttons"><button class="hero-play" id="heroPlay" data-action="toggle-play" aria-label="播放当前歌曲"><svg><use href="#i-play"/></svg><span>播放当前歌曲</span></button></div></div><div class="hero-bottom"><span id="heroSource">音乐室</span><span class="hero-bottom-time" id="heroDuration">2:54</span></div></div>
+        </div>
+        <div class="section-head section-head-first"><div><span class="section-eyebrow">THE MUSIC ROOM</span><h2>走进音乐室</h2></div></div>
+        <div class="collection-grid"><button class="collection-card collection-room" data-view="library"><span class="collection-icon"><svg><use href="#i-disc"/></svg></span><span class="collection-copy"><strong>音乐室</strong><small id="homeRoomCount">198 首 · 熟悉的旋律</small></span><svg class="collection-arrow"><use href="#i-arrow"/></svg></button></div>
+        <div class="section-head"><div><span class="section-eyebrow">RECENTLY PLAYED</span><h2>最近在听</h2></div><span class="section-caption">回到刚才的旋律</span></div>
+        <div class="track-list" id="homeTracks"></div>
+        <div class="content-bottom-space"></div>
+      </section>
+
+      <section class="view" id="view-library" aria-labelledby="libraryTitle" hidden>
+        <div class="page-kicker"><span class="kicker-line"></span> YOUR COLLECTION</div><div class="page-heading"><div><h1 id="libraryTitle">你的<em>音乐室。</em></h1><p>游戏曲目和本地导入的音乐，都在这里。</p></div></div>
+        <div class="library-feature"><div class="library-feature-art" id="libraryFeatureArt" aria-hidden="true">♪</div><div><span class="section-eyebrow">YOUR AUDIO COLLECTION</span><h2 id="libraryCollectionTitle">音乐室</h2><p id="librarySummary">正在读取游戏音乐目录</p></div><button class="round-action" data-action="play-all" aria-label="播放当前列表"><svg><use href="#i-play"/></svg></button></div>
+        <div class="table-head"><span>歌曲</span><span>时长</span><span></span></div><div class="track-list library-tracks" id="libraryTracks"></div><p class="library-note">游戏曲目直接读取原始 game 目录；本地导入的文件只在本次页面打开期间保留。</p><div class="content-bottom-space"></div>
+      </section>
+
+      <section class="view" id="view-favorites" aria-labelledby="favoritesTitle" hidden>
+        <div class="page-kicker"><span class="kicker-line"></span> MADE FOR YOU</div><div class="page-heading"><div><h1 id="favoritesTitle">我喜欢的<em>音乐。</em></h1><p>为心动的旋律留一个位置。</p></div></div><div class="favorites-banner"><div class="favorites-banner-icon"><svg><use href="#i-heart"/></svg></div><div><span class="section-eyebrow">FAVORITES</span><h2>收藏的声音</h2><p id="favoritesSummary">还没有收藏歌曲</p></div></div><div class="track-list library-tracks" id="favoriteTracks"></div><div class="empty-state" id="favoritesEmpty"><div class="empty-orb"><svg><use href="#i-heart"/></svg></div><h3>还没有喜欢的歌</h3><p>点击歌曲旁的爱心，就会在这里找到它。</p><button class="outline-button" data-view="library">浏览音乐库 <svg><use href="#i-arrow"/></svg></button></div><div class="content-bottom-space"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <aside class="now-panel" id="nowPanel" role="dialog" aria-modal="true" aria-labelledby="queueTitle" aria-hidden="true" inert>
+    <div class="playlist-heading"><div><h2 id="queueTitle">播放列表 <small id="queueCount">1 首</small></h2><p id="queueContext"></p></div><button class="playlist-close" data-action="close-panel" aria-label="关闭播放列表" title="关闭播放列表"><svg><use href="#i-close"/></svg></button></div>
+    <div class="playlist-toolbar"><span id="queuePosition" aria-live="polite"></span><button class="playlist-locate" id="queueLocate" type="button">定位当前</button></div>
+    <div class="queue-list playlist-items" id="sideQueue" role="group" aria-label="播放列表歌曲" tabindex="-1"></div>
+  </aside>
+
+  <footer class="player-bar" aria-label="音乐播放控制；按回车或空格进入沉浸聆听" tabindex="0"><div class="player-track"><div class="player-track-summary"><span class="player-cover cover-art cover-winter" id="playerCover"><span>10°</span></span><span class="player-track-meta"><strong id="playerTitle">10℃ (LOOP)</strong><span id="playerArtist">しゃろう</span></span></div><button class="heart-button player-heart" data-action="favorite-current" aria-label="收藏当前歌曲" title="收藏"><svg><use href="#i-heart"/></svg></button></div>
+    <div class="player-center"><div class="transport"><button class="transport-small mode-toggle" id="shuffleButton" data-action="shuffle" aria-label="随机播放：关闭" aria-pressed="false" title="随机播放：关闭"><svg><use href="#i-shuffle"/></svg></button><button class="transport-small" data-action="previous" aria-label="上一首" title="上一首"><svg><use href="#i-prev"/></svg></button><button class="transport-main" id="playButton" data-action="toggle-play" aria-label="播放" title="播放"><svg><use href="#i-play"/></svg></button><button class="transport-small" data-action="next" aria-label="下一首" title="下一首"><svg><use href="#i-next"/></svg></button><button class="transport-small mode-toggle" id="repeatButton" data-action="repeat" aria-label="循环播放：关闭" aria-pressed="false" title="循环播放：关闭"><svg><use href="#i-repeat"/></svg></button></div><div class="timeline"><span id="currentTime">0:00</span><input id="seekRange" type="range" min="0" max="100" value="0" aria-label="播放进度"><span id="durationTime">2:54</span></div></div>
+    <div class="player-tools"><button class="transport-small" id="muteButton" data-action="mute" aria-label="静音" title="静音"><svg><use href="#i-volume"/></svg></button><input id="volumeRange" type="range" min="0" max="100" value="72" aria-label="音量"><button class="transport-small queue-tool" data-action="queue" aria-label="打开播放队列" title="播放队列"><svg><use href="#i-queue"/></svg></button></div>
+  </footer>
+
+  <nav class="mobile-nav" aria-label="移动端导航"><button class="is-active" data-view="home"><svg><use href="#i-home"/></svg><span>首页</span></button><button data-view="library"><svg><use href="#i-disc"/></svg><span>音乐库</span></button><button data-view="favorites"><svg><use href="#i-heart"/></svg><span>喜欢</span></button><button data-action="queue"><svg><use href="#i-queue"/></svg><span>队列</span></button></nav>
+  <div class="panel-scrim" id="panelScrim" data-action="close-panel"></div>
+
+  <section class="focus-page" id="focusPage" aria-label="沉浸聆听" data-mode="orbit" tabindex="-1" hidden>
+    <div class="focus-background" id="focusBackground" aria-hidden="true"></div>
+    <div class="focus-ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="focus-grid" aria-hidden="true"></div>
+    <canvas id="focusCanvas" aria-hidden="true"></canvas>
+
+    <header class="focus-header">
+      <div class="focus-brand"><span class="brand-mark"><span></span></span><strong>AURA<span class="brand-dot">.</span></strong><span class="focus-brand-divider"></span><span>DEEP LISTENING</span></div>
+      <div class="focus-header-right"><span class="focus-live"><i></i><span id="focusLiveText">等待播放</span></span><button class="focus-back focus-background-button" id="focusBackgroundButton" title="更换背景"><svg><use href="#i-image"/></svg><span>更换背景</span></button><button class="focus-back focus-reset-button" id="focusBackgroundReset" title="恢复默认背景" hidden>恢复默认</button><button class="focus-back" id="focusClose" aria-label="返回播放器" title="返回播放器"><svg><use href="#i-arrow"/></svg><span>返回播放器</span></button></div>
+    </header>
+
+    <div class="focus-track"><div class="focus-track-line"><span></span> NOW PLAYING <span></span></div><h1 id="focusTitle">10℃ (LOOP)</h1><p id="focusArtist">しゃろう</p><div class="focus-track-source"><span></span><span id="focusSource">内置试听 · MP3</span></div></div>
+
+    <footer class="focus-footer">
+      <div class="focus-seek"><span id="focusCurrentTime">0:00</span><input id="focusSeekRange" type="range" min="0" max="100" value="0" aria-label="沉浸模式播放进度"><span id="focusDurationTime">2:54</span></div>
+      <div class="focus-footer-row">
+        <div class="focus-mode-group" aria-label="可视化模式"><button class="is-active" id="focusOrbitMode" aria-pressed="true">光环</button><button id="focusSpectrumMode" aria-pressed="false">频谱</button></div>
+        <div class="focus-controls"><button class="focus-control" id="focusPrev" aria-label="上一首" title="上一首"><svg><use href="#i-prev"/></svg></button><button class="focus-control-main" id="focusPlay" aria-label="播放" title="播放"><svg><use href="#i-play"/></svg></button><button class="focus-control" id="focusNext" aria-label="下一首" title="下一首"><svg><use href="#i-next"/></svg></button></div>
+        <div class="focus-extras"><button class="focus-control" id="focusPlaylistButton" aria-label="展开播放列表" aria-expanded="false" aria-controls="focusPlaylist" title="播放列表"><svg><use href="#i-queue"/></svg></button><button class="focus-control" id="focusMute" aria-label="静音" title="静音"><svg><use href="#i-volume"/></svg></button><input id="focusVolume" type="range" min="0" max="100" value="72" aria-label="沉浸模式音量"><button class="focus-control" id="focusFullscreen" aria-label="进入全屏纯净画面" aria-pressed="false" title="全屏纯净画面"><svg><use href="#i-expand"/></svg></button></div>
+      </div>
+      <div class="focus-footer-caption">TAKE A BREATH <span>·</span> STAY IN THE SOUND <button id="focusNativeControls" type="button" aria-pressed="false">原生控件</button></div>
+    </footer>
+    <aside class="focus-playlist" id="focusPlaylist" aria-labelledby="focusPlaylistTitle" hidden><div class="playlist-heading"><div><h2 id="focusPlaylistTitle">播放列表 <small id="focusPlaylistCount">0 首</small></h2><p id="focusPlaylistContext"></p></div><button class="playlist-close" id="focusPlaylistClose" type="button" aria-label="收起播放列表" title="收起播放列表"><svg><use href="#i-close"/></svg></button></div><div class="playlist-toolbar"><span id="focusPlaylistPosition" aria-live="polite"></span><button class="playlist-locate" id="focusPlaylistLocate" type="button">定位当前</button></div><div class="playlist-items" id="focusPlaylistItems" role="group" aria-label="沉浸模式播放列表歌曲" tabindex="-1"></div></aside>
+  </section>
+  <input id="focusBackgroundInput" type="file" accept="image/*" hidden>
+
+
+  <div class="modal-backdrop" id="importModal" hidden><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="importTitle"><button class="modal-close icon-button" data-action="close-import" aria-label="关闭导入窗口"><svg><use href="#i-close"/></svg></button><span class="modal-kicker">ADD TO YOUR SPACE</span><h2 id="importTitle">把喜欢的音乐，带进来。</h2><p class="modal-intro">选择本地文件后即可尝试播放。文件不会上传到服务器。</p><div class="import-pane" id="localImportPane"><div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="选择或拖入音频文件"><div class="drop-icon"><svg><use href="#i-upload"/></svg></div><strong>拖入音频文件，或点击选择</strong><span>一次可添加多首 · 支持当前浏览器能解码的格式</span><button class="choose-button" id="chooseFilesButton" type="button">选择文件</button></div><input id="fileInput" type="file" accept="audio/*,.mp3,.wav,.flac,.ogg,.opus,.m4a,.aac,.aiff,.ape" multiple hidden><p class="import-hint"><svg><use href="#i-check"/></svg> 本地文件仅用于当前浏览器会话，不会被上传。</p></div></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <audio id="audio" preload="metadata" src="assets/10c.mp3"></audio>
+</body>
+</html>

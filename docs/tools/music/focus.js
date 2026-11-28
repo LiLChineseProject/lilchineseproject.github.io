@@ -1,0 +1,470 @@
+(function () {
+  'use strict';
+
+  const player = window.AuraPlayer;
+  const spectrum = window.AuraSpectrum;
+  if (!player || !spectrum) return;
+  const audio = player.audio;
+  const page = document.getElementById('focusPage');
+  const canvas = document.getElementById('focusCanvas');
+  const painter = canvas.getContext('2d', { alpha: true });
+  const background = document.getElementById('focusBackground');
+  const backgroundInput = document.getElementById('focusBackgroundInput');
+  const resetBackground = document.getElementById('focusBackgroundReset');
+  const seek = document.getElementById('focusSeekRange');
+  const volume = document.getElementById('focusVolume');
+  const liveText = document.getElementById('focusLiveText');
+  const playlist = document.getElementById('focusPlaylist');
+  const playlistItems = document.getElementById('focusPlaylistItems');
+  const playlistButton = document.getElementById('focusPlaylistButton');
+  const cleanButton = document.getElementById('focusFullscreen');
+  const playlistView = window.AuraPlaylistView.create({
+    list: playlistItems,
+    count: document.getElementById('focusPlaylistCount'),
+    context: document.getElementById('focusPlaylistContext'),
+    position: document.getElementById('focusPlaylistPosition'),
+    locate: document.getElementById('focusPlaylistLocate'),
+    getState: player.getQueueState,
+    onSelect: player.selectQueueTrack
+  });
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const targetBands = new Float32Array(spectrum.bands);
+  const visibleBands = new Float32Array(spectrum.bands);
+  let spectrumReady = false;
+  let spectrumRequest = 0;
+  let animationFrame = 0;
+  let lastFrame = 0;
+  let energy = 0;
+  let customBackgroundUrl = null;
+  let entryFocus = null;
+  let mode = 'orbit';
+  let nativeControlsBeforeClean = false;
+  let lastCleanExit = 0;
+
+  function icon(name) {
+    return '<svg aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+  }
+
+  function formatTime(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return '—:—';
+    const whole = Math.floor(seconds);
+    return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0');
+  }
+
+  function updateTrack() {
+    const track = player.getCurrentTrack();
+    document.getElementById('focusTitle').textContent = track.title;
+    document.getElementById('focusArtist').textContent = track.artist;
+    document.getElementById('focusSource').textContent = track.source +
+      (track.path ? ' · ' + track.path.split('.').pop().toUpperCase() : ' · 浏览器播放');
+    page.classList.toggle('is-local-track', Boolean(track.local));
+    updateTrackBackground();
+    updateProgress();
+    if (!page.hidden) prepareSpectrum();
+    playlistView.refresh();
+  }
+
+  function setPlaylistOpen(open, restoreFocus) {
+    playlist.hidden = !open;
+    playlistButton.setAttribute('aria-expanded', String(open));
+    playlistButton.setAttribute('aria-label', open ? '收起播放列表' : '展开播放列表');
+    playlistButton.classList.toggle('is-active', open);
+    if (open) {
+      playlistView.open();
+      document.getElementById('focusPlaylistClose').focus({ preventScroll: true });
+    } else {
+      playlistView.close();
+      if (restoreFocus) playlistButton.focus({ preventScroll: true });
+    }
+  }
+
+  function setCleanMode(enabled, restoreFocus) {
+    const wasClean = page.classList.contains('is-clean');
+    if (enabled) {
+      setPlaylistOpen(false, false);
+      nativeControlsBeforeClean = audio.controls;
+      audio.controls = false;
+      document.body.classList.remove('native-audio-open');
+      document.getElementById('focusNativeControls').setAttribute('aria-pressed', 'false');
+    }
+    page.classList.toggle('is-clean', enabled);
+    if (!enabled && wasClean) lastCleanExit = Date.now();
+    page.setAttribute('aria-label', enabled ? '纯净画面；点击画面或按 Escape 恢复控件' : '沉浸聆听');
+    cleanButton.setAttribute('aria-pressed', String(enabled));
+    cleanButton.setAttribute('aria-label', enabled ? '退出全屏纯净画面' : '进入全屏纯净画面');
+    cleanButton.title = enabled ? '退出全屏纯净画面' : '全屏纯净画面';
+    if (enabled) page.focus({ preventScroll: true });
+    else {
+      if (nativeControlsBeforeClean) {
+        audio.controls = true;
+        document.body.classList.add('native-audio-open');
+        document.getElementById('focusNativeControls').setAttribute('aria-pressed', 'true');
+        nativeControlsBeforeClean = false;
+      }
+      if (restoreFocus) cleanButton.focus();
+    }
+  }
+
+  function exitCleanMode(restoreFocus) {
+    setCleanMode(false, restoreFocus);
+    if (document.fullscreenElement === page && document.exitFullscreen) {
+      document.exitFullscreen().catch(function () {});
+    }
+  }
+
+  function updateTrackBackground() {
+    if (customBackgroundUrl) return;
+    const image = player.getCurrentTrack().background || 'assets/aboxabox42.webp';
+    background.style.backgroundImage = 'url("' + image + '")';
+  }
+
+  function updateProgress() {
+    const track = player.getCurrentTrack();
+    const duration = Number.isFinite(audio.duration) ? audio.duration : track.duration;
+    const percent = Number.isFinite(duration) && duration > 0 ?
+      Math.min(100, audio.currentTime / duration * 100) : 0;
+    document.getElementById('focusCurrentTime').textContent = formatTime(audio.currentTime);
+    document.getElementById('focusDurationTime').textContent = formatTime(duration);
+    seek.value = String(percent);
+    seek.style.setProperty('--fill', percent + '%');
+  }
+
+  function updatePlayback() {
+    const playing = !audio.paused && !audio.ended;
+    const button = document.getElementById('focusPlay');
+    button.innerHTML = icon(playing ? 'pause' : 'play');
+    button.setAttribute('aria-label', playing ? '暂停' : '播放');
+    button.title = playing ? '暂停' : '播放';
+    page.classList.toggle('is-playing', playing);
+    playlistView.refresh();
+    if (!playing) liveText.textContent = '已暂停';
+    else if (!spectrumReady) liveText.textContent = '频谱准备中';
+  }
+
+  function updateVolume() {
+    const level = audio.muted ? 0 : Math.round(audio.volume * 100);
+    volume.value = String(level);
+    volume.style.setProperty('--fill', level + '%');
+    const button = document.getElementById('focusMute');
+    button.innerHTML = icon(audio.muted ? 'mute' : 'volume');
+    button.setAttribute('aria-label', audio.muted ? '取消静音' : '静音');
+  }
+
+  function resizeCanvas() {
+    if (!painter) return;
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    painter.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+
+  function setMode(nextMode) {
+    mode = nextMode;
+    page.dataset.mode = nextMode;
+    ['orbit', 'spectrum'].forEach(function (name) {
+      const button = document.getElementById(name === 'orbit' ? 'focusOrbitMode' : 'focusSpectrumMode');
+      const active = name === nextMode;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  async function prepareSpectrum() {
+    const track = player.getCurrentTrack();
+    const request = ++spectrumRequest;
+    spectrumReady = false;
+    visibleBands.fill(0);
+    liveText.textContent = '频谱准备中';
+    const ready = await spectrum.prepare(track);
+    if (request !== spectrumRequest || player.getCurrentTrack().id !== track.id) return;
+    spectrumReady = ready;
+    liveText.textContent = ready ? (!audio.paused ? '真实音频频谱' : '准备就绪') : '此音频暂无法生成频谱';
+  }
+
+  function drawOrbit(width, height, cx, cy, radius, level, playing) {
+    const halo = painter.createRadialGradient(cx, cy, radius * .52, cx, cy, radius + 98);
+    halo.addColorStop(0, 'rgba(124, 225, 218, 0)');
+    halo.addColorStop(.65, 'rgba(124, 225, 218, ' + (.06 + level * .12) + ')');
+    halo.addColorStop(1, 'rgba(124, 225, 218, 0)');
+    painter.fillStyle = halo;
+    painter.beginPath();
+    painter.arc(cx, cy, radius + 100, 0, Math.PI * 2);
+    painter.fill();
+
+    [radius - 22, radius + 23, radius + 71].forEach(function (distance, index) {
+      painter.beginPath();
+      painter.arc(cx, cy, distance, 0, Math.PI * 2);
+      painter.lineWidth = index === 1 ? 1.4 : 1;
+      painter.strokeStyle = index === 1 ?
+        'rgba(188, 248, 235, ' + (.28 + level * .38) + ')' :
+        'rgba(188, 248, 235, ' + (index === 0 ? .14 : .07) + ')';
+      painter.stroke();
+    });
+
+    const count = 112;
+    for (let i = 0; i < count; i += 1) {
+      const angle = i / count * Math.PI * 2 - Math.PI / 2;
+      const sampleIndex = Math.min(visibleBands.length - 1, Math.floor(i / count * visibleBands.length));
+      const value = playing ? visibleBands[sampleIndex] / 255 : 0;
+      const length = 3 + value * Math.min(88, height * .11);
+      const inner = radius + 26;
+      painter.beginPath();
+      painter.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner);
+      painter.lineTo(cx + Math.cos(angle) * (inner + length), cy + Math.sin(angle) * (inner + length));
+      painter.lineWidth = value > .35 ? 2 : 1.2;
+      painter.strokeStyle = i % 8 === 0 ?
+        'rgba(245, 197, 169, ' + (.22 + value * .62) + ')' :
+        'rgba(158, 239, 226, ' + (.19 + value * .68) + ')';
+      painter.stroke();
+    }
+
+    painter.beginPath();
+    for (let i = 0; i <= 180; i += 1) {
+      const angle = i / 180 * Math.PI * 2 - Math.PI / 2;
+      const sampleIndex = Math.min(visibleBands.length - 1, Math.floor(i / 180 * visibleBands.length));
+      const offset = playing ? visibleBands[sampleIndex] / 255 * 13 : 0;
+      const distance = radius + 13 + offset;
+      const x = cx + Math.cos(angle) * distance;
+      const y = cy + Math.sin(angle) * distance;
+      if (i === 0) painter.moveTo(x, y);
+      else painter.lineTo(x, y);
+    }
+    painter.closePath();
+    painter.strokeStyle = 'rgba(221, 255, 246, ' + (.35 + level * .45) + ')';
+    painter.lineWidth = 1.6;
+    painter.stroke();
+  }
+
+  function drawSpectrum(width, height, cx, cy, level, playing) {
+    const span = Math.min(width * (width < 700 ? .72 : .50), 650);
+    const bars = visibleBands.length;
+    const gap = span / bars;
+    const maxHeight = Math.min(height * .22, 180);
+    const left = Math.max(16, Math.min(cx - span / 2, width - span - 16));
+    painter.beginPath();
+    painter.moveTo(left, cy);
+    painter.lineTo(left + span, cy);
+    painter.strokeStyle = 'rgba(178, 233, 223, .22)';
+    painter.lineWidth = 1;
+    painter.stroke();
+
+    for (let i = 0; i < bars; i += 1) {
+      const value = playing ? visibleBands[i] / 255 : 0;
+      const barHeight = 3 + value * maxHeight;
+      const x = left + i * gap + gap * .27;
+      painter.fillStyle = i % 9 === 0 ?
+        'rgba(255, 207, 175, ' + (.42 + value * .55) + ')' :
+        'rgba(192, 253, 239, ' + (.35 + value * .62) + ')';
+      painter.fillRect(x, cy - barHeight / 2, Math.max(3, gap * .56), barHeight);
+    }
+    painter.beginPath();
+    painter.arc(cx, cy, Math.min(width, height) * .2 + level * 18, 0, Math.PI * 2);
+    painter.strokeStyle = 'rgba(175, 237, 229, .09)';
+    painter.lineWidth = 1;
+    painter.stroke();
+  }
+
+  function draw(timestamp) {
+    animationFrame = requestAnimationFrame(draw);
+    if (!painter || page.hidden || page.classList.contains('is-clean')) return;
+    const interval = reducedMotion.matches ? 80 : 24;
+    if (timestamp - lastFrame < interval) return;
+    lastFrame = timestamp;
+
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    painter.clearRect(0, 0, width, height);
+    const cx = width / 2;
+    const cy = height / 2;
+    const playing = !audio.paused && !audio.ended;
+    if (playing && spectrumReady && spectrum.readBands(player.getCurrentTrack(), audio.currentTime, targetBands)) {
+      let sum = 0;
+      for (let i = 0; i < visibleBands.length; i += 1) {
+        visibleBands[i] += (targetBands[i] - visibleBands[i]) * .46;
+        sum += visibleBands[i];
+      }
+      energy = energy * .7 + sum / (visibleBands.length * 255) * .3;
+      liveText.textContent = '真实音频频谱';
+    } else {
+      for (let i = 0; i < visibleBands.length; i += 1) visibleBands[i] *= .82;
+      energy *= .9;
+    }
+    if (mode === 'orbit') {
+      const outerReach = 34 + Math.min(88, height * .11);
+      const radius = Math.max(34, Math.min(width < 700 ? 105 : 130, Math.min(width, height) / 2 - outerReach));
+      drawOrbit(width, height, cx, cy, radius, energy, playing);
+    } else drawSpectrum(width, height, cx, cy, energy, playing);
+  }
+
+  function openFocus() {
+    if (!page.hidden) return;
+    entryFocus = document.activeElement;
+    player.closeQueue();
+    page.hidden = false;
+    document.body.classList.add('focus-open');
+    setPlaylistOpen(false, false);
+    setCleanMode(false, false);
+    updateTrack();
+    updatePlayback();
+    updateVolume();
+    resizeCanvas();
+    animationFrame = requestAnimationFrame(draw);
+    document.getElementById('focusPlay').focus();
+    if (location.hash !== '#focus') {
+      const url = new URL(location.href);
+      url.hash = 'focus';
+      history.replaceState(null, '', url);
+    }
+  }
+
+  function closeFocus() {
+    if (page.hidden) return;
+    setCleanMode(false, false);
+    setPlaylistOpen(false, false);
+    page.hidden = true;
+    document.body.classList.remove('focus-open');
+    document.body.classList.remove('native-audio-open');
+    audio.controls = false;
+    document.getElementById('focusNativeControls').setAttribute('aria-pressed', 'false');
+    cancelAnimationFrame(animationFrame);
+    animationFrame = 0;
+    if (document.fullscreenElement === page && document.exitFullscreen) {
+      document.exitFullscreen().catch(function () {});
+    }
+    if (location.hash === '#focus') {
+      const url = new URL(location.href);
+      url.hash = '';
+      history.replaceState(null, '', url);
+    }
+    if (entryFocus && typeof entryFocus.focus === 'function') entryFocus.focus();
+  }
+
+  function applyBackground(file) {
+    if (!file || !file.type.startsWith('image/')) {
+      liveText.textContent = '请选择图片文件';
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = function () {
+      if (customBackgroundUrl) URL.revokeObjectURL(customBackgroundUrl);
+      customBackgroundUrl = url;
+      background.style.backgroundImage = 'url("' + url + '")';
+      resetBackground.hidden = false;
+      backgroundInput.value = '';
+    };
+    image.onerror = function () {
+      URL.revokeObjectURL(url);
+      liveText.textContent = '图片无法读取';
+    };
+    image.src = url;
+  }
+
+  const playerBar = document.querySelector('.player-bar');
+  playerBar.addEventListener('click', function (event) {
+    if (event.target.closest('button, input, a, [role="button"]')) return;
+    playerBar.focus({ preventScroll: true });
+    openFocus();
+  });
+  playerBar.addEventListener('keydown', function (event) {
+    if (event.target !== playerBar || !['Enter', ' '].includes(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    openFocus();
+  });
+  document.getElementById('focusClose').addEventListener('click', closeFocus);
+  document.getElementById('focusPlay').addEventListener('click', function () {
+    player.togglePlay();
+  });
+  document.getElementById('focusPrev').addEventListener('click', player.previous);
+  document.getElementById('focusNext').addEventListener('click', player.next);
+  playlistButton.addEventListener('click', function () { setPlaylistOpen(playlist.hidden, false); });
+  document.getElementById('focusPlaylistClose').addEventListener('click', function () { setPlaylistOpen(false, true); });
+  cleanButton.addEventListener('click', function (event) {
+    event.stopPropagation();
+    if (page.classList.contains('is-clean')) { exitCleanMode(true); return; }
+    try {
+      if (page.requestFullscreen) page.requestFullscreen().catch(function () {});
+    } catch (_) {}
+    setCleanMode(true, false);
+  });
+  page.addEventListener('click', function () {
+    if (page.classList.contains('is-clean')) exitCleanMode(true);
+  });
+  document.getElementById('focusOrbitMode').addEventListener('click', function () { setMode('orbit'); });
+  document.getElementById('focusSpectrumMode').addEventListener('click', function () { setMode('spectrum'); });
+  document.getElementById('focusMute').addEventListener('click', function () {
+    document.getElementById('muteButton').click();
+    updateVolume();
+  });
+  seek.addEventListener('input', function () {
+    if (Number.isFinite(audio.duration)) audio.currentTime = audio.duration * Number(seek.value) / 100;
+    updateProgress();
+  });
+  volume.addEventListener('input', function () {
+    const mainVolume = document.getElementById('volumeRange');
+    mainVolume.value = volume.value;
+    mainVolume.dispatchEvent(new Event('input', { bubbles: true }));
+    updateVolume();
+  });
+  document.getElementById('focusNativeControls').addEventListener('click', function () {
+    const enabled = document.body.classList.toggle('native-audio-open');
+    audio.controls = enabled;
+    this.setAttribute('aria-pressed', String(enabled));
+  });
+  document.addEventListener('fullscreenchange', function () {
+    const active = document.fullscreenElement === page;
+    if (!active && page.classList.contains('is-clean')) setCleanMode(false, true);
+    if (!page.hidden) resizeCanvas();
+  });
+  document.getElementById('focusBackgroundButton').addEventListener('click', function () {
+    backgroundInput.click();
+  });
+  backgroundInput.addEventListener('change', function () { applyBackground(backgroundInput.files[0]); });
+  resetBackground.addEventListener('click', function () {
+    resetBackground.hidden = true;
+    if (customBackgroundUrl) URL.revokeObjectURL(customBackgroundUrl);
+    customBackgroundUrl = null;
+    updateTrackBackground();
+  });
+  window.addEventListener('resize', function () { if (!page.hidden) resizeCanvas(); });
+  window.addEventListener('aura:trackchange', updateTrack);
+  window.addEventListener('aura:queuechange', function () {
+    playlistView.refresh();
+  });
+  audio.addEventListener('play', function () {
+    updatePlayback();
+  });
+  audio.addEventListener('pause', updatePlayback);
+  audio.addEventListener('ended', updatePlayback);
+  audio.addEventListener('timeupdate', updateProgress);
+  audio.addEventListener('durationchange', updateProgress);
+  audio.addEventListener('volumechange', updateVolume);
+  document.addEventListener('keydown', function (event) {
+    if (page.hidden) return;
+    if (event.key === 'Escape') {
+      if (page.classList.contains('is-clean')) { exitCleanMode(true); return; }
+      if (Date.now() - lastCleanExit < 400) return;
+      if (!playlist.hidden) { setPlaylistOpen(false, true); return; }
+      if (document.fullscreenElement !== page) closeFocus();
+      return;
+    }
+    if (event.code === 'Space' && !event.target.matches('button, input')) {
+      event.preventDefault();
+      player.togglePlay();
+    }
+  });
+  window.addEventListener('hashchange', function () {
+    if (location.hash === '#focus') openFocus();
+    else closeFocus();
+  });
+  window.addEventListener('beforeunload', function () {
+    if (customBackgroundUrl) URL.revokeObjectURL(customBackgroundUrl);
+  });
+  updateTrack();
+  updatePlayback();
+  updateVolume();
+  if (location.hash === '#focus') openFocus();
+})();
