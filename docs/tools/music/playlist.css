@@ -112,3 +112,11 @@
 @media (prefers-reduced-motion: reduce) {
   #nowPanel { transition: none; }
 }
+
+@media (max-width: 700px) {
+  .playlist-heading { padding: 17px 14px 12px; }
+  .playlist-toolbar { padding-inline: 14px; }
+  .playlist-close { width: 42px; height: 42px; flex-basis: 42px; }
+  .playlist-locate { min-height: 38px; padding-inline: 10px; }
+  .playlist-row { min-height: 62px; }
+}
