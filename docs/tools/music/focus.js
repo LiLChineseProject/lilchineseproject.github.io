@@ -9,6 +9,7 @@
   const canvas = document.getElementById('focusCanvas');
   const painter = canvas.getContext('2d', { alpha: true });
   const background = document.getElementById('focusBackground');
+  const artwork = document.getElementById('focusArtwork');
   const backgroundInput = document.getElementById('focusBackgroundInput');
   const resetBackground = document.getElementById('focusBackgroundReset');
   const seek = document.getElementById('focusSeekRange');
@@ -38,7 +39,6 @@
   let customBackgroundUrl = null;
   let entryFocus = null;
   let mode = 'orbit';
-  let nativeControlsBeforeClean = false;
   let lastCleanExit = 0;
 
   function icon(name) {
@@ -82,10 +82,6 @@
     const wasClean = page.classList.contains('is-clean');
     if (enabled) {
       setPlaylistOpen(false, false);
-      nativeControlsBeforeClean = audio.controls;
-      audio.controls = false;
-      document.body.classList.remove('native-audio-open');
-      document.getElementById('focusNativeControls').setAttribute('aria-pressed', 'false');
     }
     page.classList.toggle('is-clean', enabled);
     if (!enabled && wasClean) lastCleanExit = Date.now();
@@ -95,12 +91,6 @@
     cleanButton.title = enabled ? '退出全屏纯净画面' : '全屏纯净画面';
     if (enabled) page.focus({ preventScroll: true });
     else {
-      if (nativeControlsBeforeClean) {
-        audio.controls = true;
-        document.body.classList.add('native-audio-open');
-        document.getElementById('focusNativeControls').setAttribute('aria-pressed', 'true');
-        nativeControlsBeforeClean = false;
-      }
       if (restoreFocus) cleanButton.focus();
     }
   }
@@ -115,7 +105,8 @@
   function updateTrackBackground() {
     if (customBackgroundUrl) return;
     const image = player.getCurrentTrack().background || 'assets/aboxabox42.webp';
-    background.style.backgroundImage = 'url("' + image + '")';
+    background.style.setProperty('--focus-image', 'url(' + JSON.stringify(image) + ')');
+    artwork.src = image;
   }
 
   function updateProgress() {
@@ -325,9 +316,6 @@
     setPlaylistOpen(false, false);
     page.hidden = true;
     document.body.classList.remove('focus-open');
-    document.body.classList.remove('native-audio-open');
-    audio.controls = false;
-    document.getElementById('focusNativeControls').setAttribute('aria-pressed', 'false');
     cancelAnimationFrame(animationFrame);
     animationFrame = 0;
     if (document.fullscreenElement === page && document.exitFullscreen) {
@@ -351,7 +339,8 @@
     image.onload = function () {
       if (customBackgroundUrl) URL.revokeObjectURL(customBackgroundUrl);
       customBackgroundUrl = url;
-      background.style.backgroundImage = 'url("' + url + '")';
+      background.style.setProperty('--focus-image', 'url(' + JSON.stringify(url) + ')');
+      artwork.src = url;
       resetBackground.hidden = false;
       backgroundInput.value = '';
     };
@@ -408,11 +397,6 @@
     mainVolume.value = volume.value;
     mainVolume.dispatchEvent(new Event('input', { bubbles: true }));
     updateVolume();
-  });
-  document.getElementById('focusNativeControls').addEventListener('click', function () {
-    const enabled = document.body.classList.toggle('native-audio-open');
-    audio.controls = enabled;
-    this.setAttribute('aria-pressed', String(enabled));
   });
   document.addEventListener('fullscreenchange', function () {
     const active = document.fullscreenElement === page;
