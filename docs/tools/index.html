@@ -40,9 +40,20 @@
     .more { margin: 22px 2px 0; color: #829fa4; font-size: 12px; }
     @media (max-width: 650px) {
       .top { padding-top: 19px; }
-      main { padding-top: 74px; }
+      .top nav a { min-height: 44px; }
+      main { padding-top: 50px; }
+      .section-title { margin: 44px 0 16px; }
       .feature { align-items: flex-start; flex-direction: column; min-height: 0; }
       .feature-icon { flex-basis: auto; width: 74px; height: 74px; border-radius: 18px; font-size: 38px; }
+    }
+    @media (max-width: 360px) {
+      .top { gap: 8px; padding-inline: 18px; }
+      .brand { gap: 8px; font-size: 13px; white-space: nowrap; }
+      .top nav a { padding-inline: 10px; font-size: 12px; }
+      main { padding: 42px 18px 80px; }
+      h1 { font-size: 38px; }
+      .feature { padding: 22px; }
+      .feature-icon { width: 64px; height: 64px; font-size: 34px; }
     }
   </style>
 </head>
