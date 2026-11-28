@@ -51,6 +51,7 @@
   const state = {
     tracks: gameTracks,
     queue: [sample.id],
+    queuePosition: 0,
     queueSource: '当前歌曲',
     currentId: sample.id,
     favorites: new Set(storedTrackIds('aura-favorites')),
@@ -68,6 +69,10 @@
     sideQueue: document.getElementById('sideQueue'),
     nowPanel: document.getElementById('nowPanel'),
     panelScrim: document.getElementById('panelScrim'),
+    mobileMenuButton: document.getElementById('mobileMenuButton'),
+    mobileMenuClose: document.getElementById('mobileMenuClose'),
+    mobileMenuScrim: document.getElementById('mobileMenuScrim'),
+    mainSidebar: document.getElementById('mainSidebar'),
     importModal: document.getElementById('importModal'),
     fileInput: document.getElementById('fileInput'),
     dropZone: document.getElementById('dropZone'),
@@ -80,6 +85,7 @@
   let lastFocus = null;
   let displayedBackground = null;
   let panelReturnFocus = null;
+  let menuReturnFocus = null;
   const queueView = window.AuraPlaylistView.create({
     list: refs.sideQueue,
     count: document.getElementById('queueCount'),
@@ -118,13 +124,13 @@
     const mode = state.repeat === 'one' ? '单曲循环' : state.shuffle ?
       (state.repeat === 'all' ? '随机播放 · 列表循环' : '随机播放') :
       state.repeat === 'all' ? '列表循环' : '顺序播放';
-    return { tracks: getQueue(), currentId: state.currentId, source: state.queueSource,
+    return { tracks: getQueue(), currentId: state.currentId, currentIndex: state.queuePosition, source: state.queueSource,
       mode: mode, playing: !audio.paused && !audio.ended, ended: audio.ended };
   }
 
-  function selectQueueTrack(id) {
-    if (id === state.currentId) togglePlay();
-    else playTrack(id);
+  function selectQueueTrack(id, index) {
+    if (id === state.currentId && index === state.queuePosition) togglePlay();
+    else playTrack(id, index);
   }
 
   function showToast(message) {
@@ -174,6 +180,8 @@
     refs.favoritesEmpty.hidden = favorites.length !== 0;
     document.getElementById('favoritesSummary').textContent = favorites.length ?
       favorites.length + ' 首歌曲' : '还没有收藏歌曲';
+    document.getElementById('homeFavoritesCount').textContent =
+      favorites.length + ' 首 · 留住心动的旋律';
   }
 
   function renderLists() {
@@ -307,11 +315,33 @@
       section.hidden = !active;
       section.classList.toggle('is-active', active);
     });
-    document.querySelectorAll('.nav-link[data-view], .mobile-nav button[data-view]').forEach(function (button) {
+    document.querySelectorAll('.nav-link[data-view]').forEach(function (button) {
       button.classList.toggle('is-active', button.dataset.view === view);
     });
     document.getElementById('mainContent').scrollTop = 0;
     closePanel();
+    closeMobileMenu(false);
+  }
+
+  function openMobileMenu() {
+    if (document.body.classList.contains('mobile-menu-open')) return;
+    menuReturnFocus = document.activeElement;
+    document.body.classList.add('mobile-menu-open');
+    refs.mobileMenuButton.setAttribute('aria-expanded', 'true');
+    document.getElementById('mainContent').inert = true;
+    document.querySelector('.player-bar').inert = true;
+    refs.mobileMenuClose.focus({ preventScroll: true });
+  }
+
+  function closeMobileMenu(restoreFocus) {
+    if (!document.body.classList.contains('mobile-menu-open')) return;
+    document.body.classList.remove('mobile-menu-open');
+    refs.mobileMenuButton.setAttribute('aria-expanded', 'false');
+    document.getElementById('mainContent').inert = false;
+    document.querySelector('.player-bar').inert = false;
+    if (restoreFocus && menuReturnFocus && typeof menuReturnFocus.focus === 'function') {
+      menuReturnFocus.focus({ preventScroll: true });
+    }
   }
 
   function setQueue(tracks, source) {
@@ -319,6 +349,7 @@
     state.queue = Array.from(new Set(tracks.map(function (track) { return track.id; })))
       .filter(function (id) { return trackIndex.has(id); });
     state.queueSource = source;
+    state.queuePosition = Math.max(0, state.queue.indexOf(state.currentId));
     renderQueue();
     return true;
   }
@@ -337,11 +368,16 @@
     }
   }
 
-  async function playTrack(id) {
+  async function playTrack(id, queuePosition) {
     const track = trackIndex.get(id);
     if (!track) return;
     const queueChanged = !state.queue.includes(id);
     if (queueChanged) { state.queue.push(id); state.queueSource = '当前播放列表'; }
+    const nextPosition = Number.isInteger(queuePosition) && state.queue[queuePosition] === id ?
+      queuePosition : id === state.currentId && state.queue[state.queuePosition] === id ?
+        state.queuePosition : state.queue.indexOf(id);
+    const positionChanged = state.queuePosition !== nextPosition;
+    state.queuePosition = nextPosition;
     state.recentIds = [id].concat(state.recentIds.filter(function (recent) { return recent !== id; })).slice(0, 4);
     saveTrackIds('aura-recent', state.recentIds.filter(function (recent) { return !recent.startsWith('local-'); }));
     if (state.currentId !== id || !audio.getAttribute('src') || audio.getAttribute('src') !== track.src) {
@@ -354,8 +390,9 @@
       renderCurrent();
       renderPlayback();
     } else {
+      if (positionChanged) audio.currentTime = 0;
       renderRecent();
-      if (queueChanged) renderQueue();
+      if (queueChanged || positionChanged) renderQueue();
     }
     try {
       await audio.play();
@@ -375,27 +412,34 @@
     if (state.queue.length === 0) return;
     if (fromEnd && state.repeat === 'one') {
       audio.currentTime = 0;
-      playTrack(state.currentId);
+      playTrack(state.currentId, state.queuePosition);
       return;
     }
     if (!fromEnd && direction < 0 && audio.currentTime > 3) {
       audio.currentTime = 0;
       return;
     }
-    const index = state.queue.indexOf(state.currentId);
-    let next;
+    const index = state.queuePosition;
+    let nextIndex;
     if (state.shuffle && state.queue.length > 1) {
-      const options = state.queue.filter(function (id) { return id !== state.currentId; });
-      next = options[Math.floor(Math.random() * options.length)];
+      const options = state.queue.map(function (_, i) { return i; }).filter(function (i) { return i !== index; });
+      nextIndex = options[Math.floor(Math.random() * options.length)];
     } else {
-      const nextIndex = index + direction;
-      if (fromEnd && nextIndex >= state.queue.length && state.repeat === 'off') {
+      const candidate = index + direction;
+      if (fromEnd && candidate >= state.queue.length && state.repeat === 'off') {
         renderPlayback();
         return;
       }
-      next = state.queue[(nextIndex + state.queue.length) % state.queue.length];
+      nextIndex = (candidate + state.queue.length) % state.queue.length;
     }
-    playTrack(next);
+    playTrack(state.queue[nextIndex], nextIndex);
+  }
+
+  function addCurrentToQueue() {
+    state.queue.push(state.currentId);
+    state.queueSource = '当前播放队列';
+    renderQueue();
+    return state.queue.length;
   }
 
   function toggleFavorite(id) {
@@ -418,6 +462,7 @@
 
   function openPanel() {
     if (refs.nowPanel.classList.contains('is-open')) { closePanel(true); return; }
+    closeMobileMenu(true);
     panelReturnFocus = document.activeElement;
     refs.nowPanel.inert = false;
     refs.nowPanel.setAttribute('aria-hidden', 'false');
@@ -539,6 +584,17 @@
     if (view) switchView(view.dataset.view);
     if (event.target === refs.importModal) closeImport();
   });
+  refs.mobileMenuButton.addEventListener('click', openMobileMenu);
+  refs.mobileMenuClose.addEventListener('click', function () { closeMobileMenu(true); });
+  refs.mobileMenuScrim.addEventListener('click', function () { closeMobileMenu(true); });
+  refs.mainSidebar.addEventListener('keydown', function (event) {
+    if (event.key !== 'Tab' || !document.body.classList.contains('mobile-menu-open')) return;
+    const focusables = Array.from(refs.mainSidebar.querySelectorAll('button:not(:disabled)'));
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
 
   document.getElementById('chooseFilesButton').addEventListener('click', function (event) {
     event.stopPropagation();
@@ -604,6 +660,7 @@
     if (document.body.classList.contains('focus-open')) return;
     if (event.key === 'Escape') {
       if (!refs.importModal.hidden) closeImport();
+      else if (document.body.classList.contains('mobile-menu-open')) closeMobileMenu(true);
       else closePanel(true);
       return;
     }
@@ -637,11 +694,30 @@
     button.setAttribute('aria-haspopup', 'dialog');
   });
 
-  document.getElementById('todayStamp').textContent =
-    new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' });
-  const hour = new Date().getHours();
-  document.getElementById('homeTitle').firstChild.nodeValue =
-    (hour < 11 ? '早上好' : hour < 18 ? '下午好' : '晚上好') + '，';
+  let greetingTimer = 0;
+  function updateGreeting() {
+    const now = new Date();
+    const hour = now.getHours();
+    const message = hour < 5 || hour >= 23 ? ['夜深了', '听首喜欢的歌。'] :
+      hour < 11 ? ['早上好', '听首歌再出发。'] :
+      hour < 13 ? ['中午好', '听首歌歇一歇。'] :
+      hour < 18 ? ['下午好', '换个节奏继续。'] :
+      ['晚上好', '让旋律陪你放松。'];
+    const heading = document.getElementById('homeTitle');
+    heading.firstChild.nodeValue = message[0] + '，';
+    heading.querySelector('em').textContent = message[1];
+    document.getElementById('todayStamp').textContent =
+      now.toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' });
+    const nextHour = [5, 11, 13, 18, 23, 24].find(function (boundary) { return boundary > hour; });
+    const nextChange = new Date(now);
+    nextChange.setHours(nextHour, 0, 0, 0);
+    clearTimeout(greetingTimer);
+    greetingTimer = setTimeout(updateGreeting, Math.max(1000, nextChange - now));
+  }
+  updateGreeting();
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) updateGreeting();
+  });
   try {
     const storedVolume = localStorage.getItem('aura-volume');
     const savedVolume = storedVolume === null ? NaN : Number(storedVolume);
@@ -664,6 +740,7 @@
     getCurrentTrack: currentTrack,
     getQueue: getQueue,
     getQueueState: getQueueState,
+    addCurrentToQueue: addCurrentToQueue,
     selectQueueTrack: selectQueueTrack,
     closeQueue: function () { closePanel(false); },
     playTrack: playTrack,

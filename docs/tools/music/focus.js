@@ -10,6 +10,7 @@
   const painter = canvas.getContext('2d', { alpha: true });
   const background = document.getElementById('focusBackground');
   const artwork = document.getElementById('focusArtwork');
+  const mobileCover = document.querySelector('.focus-mobile-cover');
   const backgroundInput = document.getElementById('focusBackgroundInput');
   const resetBackground = document.getElementById('focusBackgroundReset');
   const seek = document.getElementById('focusSeekRange');
@@ -19,6 +20,7 @@
   const playlistItems = document.getElementById('focusPlaylistItems');
   const playlistButton = document.getElementById('focusPlaylistButton');
   const cleanButton = document.getElementById('focusFullscreen');
+  const modeToggle = document.getElementById('focusModeToggle');
   const playlistView = window.AuraPlaylistView.create({
     list: playlistItems,
     count: document.getElementById('focusPlaylistCount'),
@@ -40,6 +42,11 @@
   let entryFocus = null;
   let mode = 'orbit';
   let lastCleanExit = 0;
+  let closeTimer = 0;
+  let openFrame = 0;
+  let playlistCloseTimer = 0;
+  let playlistOpenFrame = 0;
+  const mobileScreen = window.matchMedia('(max-width: 700px)');
 
   function icon(name) {
     return '<svg aria-hidden="true"><use href="#i-' + name + '"/></svg>';
@@ -65,15 +72,32 @@
   }
 
   function setPlaylistOpen(open, restoreFocus) {
-    playlist.hidden = !open;
+    clearTimeout(playlistCloseTimer);
+    cancelAnimationFrame(playlistOpenFrame);
     playlistButton.setAttribute('aria-expanded', String(open));
     playlistButton.setAttribute('aria-label', open ? '收起播放列表' : '展开播放列表');
     playlistButton.classList.toggle('is-active', open);
     if (open) {
+      playlist.hidden = false;
       playlistView.open();
+      if (reducedMotion.matches) playlist.classList.add('is-open');
+      else if (!playlist.classList.contains('is-open')) {
+        playlistOpenFrame = requestAnimationFrame(function () {
+          playlistOpenFrame = requestAnimationFrame(function () {
+            playlist.classList.add('is-open');
+            playlistOpenFrame = 0;
+          });
+        });
+      }
       document.getElementById('focusPlaylistClose').focus({ preventScroll: true });
     } else {
+      const wasOpen = playlist.classList.contains('is-open');
+      playlist.classList.remove('is-open');
       playlistView.close();
+      if (reducedMotion.matches || playlist.hidden || !wasOpen) playlist.hidden = true;
+      else playlistCloseTimer = setTimeout(function () {
+        if (!playlist.classList.contains('is-open')) playlist.hidden = true;
+      }, mobileScreen.matches ? 520 : 360);
       if (restoreFocus) playlistButton.focus({ preventScroll: true });
     }
   }
@@ -106,6 +130,7 @@
     if (customBackgroundUrl) return;
     const image = player.getCurrentTrack().background || 'assets/aboxabox42.webp';
     background.style.setProperty('--focus-image', 'url(' + JSON.stringify(image) + ')');
+    mobileCover.style.setProperty('--focus-image', 'url(' + JSON.stringify(image) + ')');
     artwork.src = image;
   }
 
@@ -154,6 +179,11 @@
   function setMode(nextMode) {
     mode = nextMode;
     page.dataset.mode = nextMode;
+    const nextName = nextMode === 'orbit' ? '频谱' : '光环';
+    const label = '切换为' + nextName + '可视化';
+    modeToggle.setAttribute('aria-label', label);
+    modeToggle.title = label;
+    modeToggle.querySelector('use').setAttribute('href', nextMode === 'orbit' ? '#i-spectrum-mode' : '#i-orbit-mode');
     ['orbit', 'spectrum'].forEach(function (name) {
       const button = document.getElementById(name === 'orbit' ? 'focusOrbitMode' : 'focusSpectrumMode');
       const active = name === nextMode;
@@ -290,10 +320,20 @@
   }
 
   function openFocus() {
-    if (!page.hidden) return;
-    entryFocus = document.activeElement;
+    if (!page.hidden && !page.classList.contains('is-closing')) return;
+    const wasHidden = page.hidden;
+    clearTimeout(closeTimer);
+    cancelAnimationFrame(openFrame);
+    page.classList.remove('is-closing');
+    if (wasHidden) entryFocus = document.activeElement;
     player.closeQueue();
     page.hidden = false;
+    page.scrollTop = 0;
+    if (mobileScreen.matches) {
+      openFrame = requestAnimationFrame(function () {
+        openFrame = requestAnimationFrame(function () { page.classList.add('is-open'); });
+      });
+    } else page.classList.add('is-open');
     document.body.classList.add('focus-open');
     setPlaylistOpen(false, false);
     setCleanMode(false, false);
@@ -302,7 +342,7 @@
     updateVolume();
     resizeCanvas();
     animationFrame = requestAnimationFrame(draw);
-    document.getElementById('focusPlay').focus();
+    page.focus({ preventScroll: true });
     if (location.hash !== '#focus') {
       const url = new URL(location.href);
       url.hash = 'focus';
@@ -311,11 +351,23 @@
   }
 
   function closeFocus() {
-    if (page.hidden) return;
+    if (page.hidden || page.classList.contains('is-closing')) return;
     setCleanMode(false, false);
     setPlaylistOpen(false, false);
-    page.hidden = true;
-    document.body.classList.remove('focus-open');
+    const finishClose = function () {
+      if (!page.classList.contains('is-closing')) return;
+      page.hidden = true;
+      page.classList.remove('is-closing');
+      document.body.classList.remove('focus-open');
+      if (entryFocus && typeof entryFocus.focus === 'function') entryFocus.focus({ preventScroll: true });
+    };
+    cancelAnimationFrame(openFrame);
+    page.classList.remove('is-open');
+    page.classList.add('is-closing');
+    if (mobileScreen.matches && !reducedMotion.matches) {
+      clearTimeout(closeTimer);
+      closeTimer = setTimeout(finishClose, 560);
+    } else finishClose();
     cancelAnimationFrame(animationFrame);
     animationFrame = 0;
     if (document.fullscreenElement === page && document.exitFullscreen) {
@@ -326,7 +378,6 @@
       url.hash = '';
       history.replaceState(null, '', url);
     }
-    if (entryFocus && typeof entryFocus.focus === 'function') entryFocus.focus();
   }
 
   function applyBackground(file) {
@@ -340,6 +391,7 @@
       if (customBackgroundUrl) URL.revokeObjectURL(customBackgroundUrl);
       customBackgroundUrl = url;
       background.style.setProperty('--focus-image', 'url(' + JSON.stringify(url) + ')');
+      mobileCover.style.setProperty('--focus-image', 'url(' + JSON.stringify(url) + ')');
       artwork.src = url;
       resetBackground.hidden = false;
       backgroundInput.value = '';
@@ -369,7 +421,20 @@
   });
   document.getElementById('focusPrev').addEventListener('click', player.previous);
   document.getElementById('focusNext').addEventListener('click', player.next);
-  playlistButton.addEventListener('click', function () { setPlaylistOpen(playlist.hidden, false); });
+  playlistButton.addEventListener('click', function () {
+    setPlaylistOpen(playlistButton.getAttribute('aria-expanded') !== 'true', false);
+  });
+  const addQueueButton = document.getElementById('focusAddQueue');
+  addQueueButton.addEventListener('click', function () {
+    const count = player.addCurrentToQueue();
+    document.getElementById('focusQueueStatus').textContent = '已加入播放队列，当前共 ' + count + ' 首';
+    addQueueButton.classList.remove('is-popping');
+    void addQueueButton.offsetWidth;
+    addQueueButton.classList.add('is-popping');
+  });
+  addQueueButton.addEventListener('animationend', function (event) {
+    if (event.animationName === 'focus-queue-pop') addQueueButton.classList.remove('is-popping');
+  });
   document.getElementById('focusPlaylistClose').addEventListener('click', function () { setPlaylistOpen(false, true); });
   cleanButton.addEventListener('click', function (event) {
     event.stopPropagation();
@@ -384,6 +449,7 @@
   });
   document.getElementById('focusOrbitMode').addEventListener('click', function () { setMode('orbit'); });
   document.getElementById('focusSpectrumMode').addEventListener('click', function () { setMode('spectrum'); });
+  modeToggle.addEventListener('click', function () { setMode(mode === 'orbit' ? 'spectrum' : 'orbit'); });
   document.getElementById('focusMute').addEventListener('click', function () {
     document.getElementById('muteButton').click();
     updateVolume();
@@ -431,7 +497,7 @@
     if (event.key === 'Escape') {
       if (page.classList.contains('is-clean')) { exitCleanMode(true); return; }
       if (Date.now() - lastCleanExit < 400) return;
-      if (!playlist.hidden) { setPlaylistOpen(false, true); return; }
+      if (playlistButton.getAttribute('aria-expanded') === 'true') { setPlaylistOpen(false, true); return; }
       if (document.fullscreenElement !== page) closeFocus();
       return;
     }

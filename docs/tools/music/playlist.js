@@ -17,9 +17,9 @@
     const rows = new Map();
     let opened = false;
     let signature = null;
-    let currentId = null;
+    let currentIndex = -1;
     let following = true;
-    let keyboardId = null;
+    let keyboardIndex = -1;
     let snapshot = null;
     let scrollFrame = 0;
 
@@ -32,7 +32,7 @@
 
     function updateLocate() {
       if (!opened) return;
-      const active = rows.get(currentId);
+      const active = rows.get(currentIndex);
       options.locate.disabled = !active || visible(active);
       options.locate.title = !active ? '列表中没有当前歌曲' :
         options.locate.disabled ? '当前歌曲已在视野中' : '滚动到当前歌曲';
@@ -42,7 +42,7 @@
     }
 
     function revealCurrent(behavior) {
-      const row = rows.get(currentId);
+      const row = rows.get(currentIndex);
       if (!opened || !row) return;
       const viewport = list.getBoundingClientRect();
       const rect = row.button.getBoundingClientRect();
@@ -53,11 +53,12 @@
       updateLocate();
     }
 
-    function makeRow(track) {
+    function makeRow(track, index) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'playlist-row';
       button.dataset.id = track.id;
+      button.dataset.index = String(index);
       const number = document.createElement('span');
       number.className = 'playlist-number';
       number.setAttribute('aria-hidden', 'true');
@@ -80,6 +81,8 @@
 
     function updateRow(row, track, index) {
       row.track = track;
+      row.button.dataset.id = track.id;
+      row.button.dataset.index = String(index);
       const title = track.title || '未命名音频';
       const artist = track.artist || '';
       const duration = formatDuration(track.duration);
@@ -87,7 +90,7 @@
       setText(row.artist, artist);
       setText(row.duration, duration);
       setText(row.number, String(index + 1).padStart(2, '0'));
-      const tabIndex = track.id === keyboardId ? 0 : -1;
+      const tabIndex = index === keyboardIndex ? 0 : -1;
       if (row.button.tabIndex !== tabIndex) row.button.tabIndex = tabIndex;
     }
 
@@ -115,34 +118,34 @@
       const ids = tracks.map(function (track) { return track.id; });
       const nextSignature = ids.join('\u0000');
       const changed = nextSignature !== signature;
-      const previous = rows.get(currentId);
+      const previous = rows.get(currentIndex);
       const wasVisible = visible(previous);
-      const nextId = snapshot.currentId;
-      const currentChanged = nextId !== currentId;
+      const nextIndex = snapshot.currentIndex;
+      const currentChanged = nextIndex !== currentIndex;
       const focused = document.activeElement;
-      const focusedId = list.contains(focused) ? focused.dataset.id : null;
+      const focusedIndex = list.contains(focused) ? Number(focused.dataset.index) : -1;
       const oldScroll = list.scrollTop;
       let anchor = null;
       let anchorOffset = 0;
       let anchorTop = Infinity;
       if (changed && rows.size) {
         const viewport = list.getBoundingClientRect();
-        rows.forEach(function (row, id) {
+        rows.forEach(function (row, index) {
           const rect = row.button.getBoundingClientRect();
           if (rect.bottom > viewport.top && rect.top < anchorTop) {
-            anchor = id; anchorOffset = rect.top - viewport.top; anchorTop = rect.top;
+            anchor = index; anchorOffset = rect.top - viewport.top; anchorTop = rect.top;
           }
         });
       }
-      if (!ids.includes(keyboardId)) keyboardId = ids.includes(nextId) ? nextId : ids[0];
+      if (keyboardIndex < 0 || keyboardIndex >= tracks.length) keyboardIndex = nextIndex >= 0 ? nextIndex : 0;
       if (changed) {
         const fragment = document.createDocumentFragment();
-        tracks.forEach(function (track) {
-          let row = rows.get(track.id);
-          if (!row) { row = makeRow(track); rows.set(track.id, row); }
+        tracks.forEach(function (track, index) {
+          let row = rows.get(index);
+          if (!row) { row = makeRow(track, index); rows.set(index, row); }
           fragment.appendChild(row.button);
         });
-        rows.forEach(function (_, id) { if (!ids.includes(id)) rows.delete(id); });
+        rows.forEach(function (_, index) { if (index >= tracks.length) rows.delete(index); });
         if (!tracks.length) {
           const empty = document.createElement('p');
           empty.className = 'playlist-empty';
@@ -153,25 +156,25 @@
         signature = nextSignature;
       }
       tracks.forEach(function (track, index) {
-        const row = rows.get(track.id);
+        const row = rows.get(index);
         updateRow(row, track, index);
         // New rows need labels too; the rest only change when becoming current.
-        if (changed || track.id === currentId || track.id === nextId) updateCurrent(row, track.id === nextId);
+        if (changed || index === currentIndex || index === nextIndex) updateCurrent(row, index === nextIndex);
       });
-      currentId = nextId;
+      currentIndex = nextIndex;
       setText(options.count, tracks.length + ' 首');
       setText(options.context, [snapshot.source, snapshot.mode].filter(Boolean).join(' · '));
-      const index = ids.indexOf(currentId);
+      const index = currentIndex;
       setText(options.position, index < 0 ? '尚未选择歌曲' :
         '第 ' + (index + 1) + ' / ' + tracks.length + ' 首 · ' + (snapshot.ended ? '已结束' : snapshot.playing ? '播放中' : '已暂停'));
       if (changed) {
-        if (focusedId && rows.has(focusedId)) rows.get(focusedId).button.focus({ preventScroll: true });
-        else if (focusedId) list.focus({ preventScroll: true });
+        if (focusedIndex >= 0 && rows.has(focusedIndex)) rows.get(focusedIndex).button.focus({ preventScroll: true });
+        else if (focusedIndex >= 0) list.focus({ preventScroll: true });
         const anchorRow = rows.get(anchor);
         list.scrollTop = anchorRow ? list.scrollTop + anchorRow.button.getBoundingClientRect().top -
           list.getBoundingClientRect().top - anchorOffset : oldScroll;
       }
-      if (following && currentChanged && wasVisible && !visible(rows.get(currentId))) revealCurrent('auto');
+      if (following && currentChanged && wasVisible && !visible(rows.get(currentIndex))) revealCurrent('auto');
       updateLocate();
     }
 
@@ -186,14 +189,14 @@
       const button = event.target.closest('.playlist-row');
       if (!button || !list.contains(button)) return;
       event.stopPropagation();
-      options.onSelect(button.dataset.id);
+      options.onSelect(button.dataset.id, Number(button.dataset.index));
     });
     list.addEventListener('focusin', function (event) {
       const button = event.target.closest('.playlist-row');
       if (!button) return;
-      const previous = rows.get(keyboardId);
+      const previous = rows.get(keyboardIndex);
       if (previous) previous.button.tabIndex = -1;
-      keyboardId = button.dataset.id;
+      keyboardIndex = Number(button.dataset.index);
       button.tabIndex = 0;
     });
     list.addEventListener('keydown', function (event) {
