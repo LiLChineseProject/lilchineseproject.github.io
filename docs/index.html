@@ -78,6 +78,7 @@ button{font-family:inherit}
   white-space:nowrap;
 }
 .howto-btn:hover{border-color:var(--pink);color:var(--txt)}
+@media(max-width:640px){.tools-link{font-size:0}.tools-link span{font-size:17px}}
 @media (max-width:760px){.brand{display:none}.tb-left{max-width:none}}
 .searchbox{
   flex:1;display:flex;align-items:center;gap:8px;
@@ -1245,6 +1246,7 @@ body.fb-on{overflow:hidden}
   <button class="howto-btn" id="themeBtn" aria-label="自定义配色" title="自定义配色"><i class="fic fic-palette"></i><span class="tb-txt"> 自定义配色</span></button>
   <button class="howto-btn" data-nav-link="howto"><i class="fic fic-book"></i> 使用指南</button>
   <a class="howto-btn" href="finder.html" title="防剧透：关 → 点这里切到只看单个事件的模式"><i class="fic fic-book"></i> 防剧透：关</a>
+  <a class="howto-btn tools-link" href="https://lilchineseproject.github.io/tools/" target="_blank" rel="noopener noreferrer" title="打开功能站" aria-label="打开功能站"><span aria-hidden="true">♫</span> 功能站</a>
   <div class="theme-panel" id="themePanel" hidden>
     <div class="tp-head">主题配色</div>
     <div class="tp-grid" id="themeGrid"></div>
