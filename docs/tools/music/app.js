@@ -273,17 +273,21 @@
   }
 
   function renderModes() {
-    const shuffle = document.getElementById('shuffleButton');
-    shuffle.classList.toggle('is-active', state.shuffle);
-    shuffle.setAttribute('aria-pressed', String(state.shuffle));
-    shuffle.setAttribute('aria-label', '随机播放：' + (state.shuffle ? '开启' : '关闭'));
-    shuffle.title = shuffle.getAttribute('aria-label');
-    const repeat = document.getElementById('repeatButton');
-    repeat.classList.toggle('is-active', state.repeat !== 'off');
-    repeat.setAttribute('aria-pressed', String(state.repeat !== 'off'));
-    repeat.innerHTML = icon(state.repeat === 'one' ? 'repeat-one' : 'repeat');
-    repeat.setAttribute('aria-label', '循环播放：' + ({ off: '关闭', all: '列表循环', one: '单曲循环' })[state.repeat]);
-    repeat.title = repeat.getAttribute('aria-label');
+    ['shuffleButton', 'focusShuffle'].forEach(function (id) {
+      const button = document.getElementById(id);
+      button.classList.toggle('is-active', state.shuffle);
+      button.setAttribute('aria-pressed', String(state.shuffle));
+      button.setAttribute('aria-label', '随机播放：' + (state.shuffle ? '开启' : '关闭'));
+      button.title = button.getAttribute('aria-label');
+    });
+    ['repeatButton', 'focusRepeat'].forEach(function (id) {
+      const button = document.getElementById(id);
+      button.classList.toggle('is-active', state.repeat !== 'off');
+      button.setAttribute('aria-pressed', String(state.repeat !== 'off'));
+      button.innerHTML = icon(state.repeat === 'one' ? 'repeat-one' : 'repeat');
+      button.setAttribute('aria-label', '循环播放：' + ({ off: '关闭', all: '列表循环', one: '单曲循环' })[state.repeat]);
+      button.title = button.getAttribute('aria-label');
+    });
     renderQueue();
   }
 
