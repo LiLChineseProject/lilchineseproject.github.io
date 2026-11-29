@@ -24,6 +24,7 @@ class PackageMusicPlayerTests(unittest.TestCase):
                 '<script src="sample-audio.js" defer></script>\n' if name == "index.html" else "",
                 encoding="utf-8",
             )
+        (self.player / "ui-glass.css").write_text("glass styling", encoding="utf-8")
         (self.player / "assets").mkdir()
         (self.player / "assets/10c.mp3").write_bytes(b"sample audio")
         (self.player / "assets/abox.webp").write_bytes(b"background")
@@ -58,6 +59,7 @@ class PackageMusicPlayerTests(unittest.TestCase):
         self.assertTrue((self.output / "media/backgrounds/images/scene.webp").is_file())
         self.assertTrue((self.output / "spectra/song.js").is_file())
         self.assertTrue((self.output / "assets/abox.webp").is_file())
+        self.assertTrue((self.output / "ui-glass.css").is_file())
 
     def test_external_audio_still_checks_local_background(self):
         (self.game / "images/scene.webp").unlink()

@@ -1,7 +1,7 @@
-"""Package the local AURA player as a self-contained static directory.
+"""Package the local AURA player as a static directory.
 
 Example:
-    python scripts/package_music_player.py --player-root D:/lil/音乐播放器 --output docs/tools/music
+    python scripts/package_music_player.py --player-root D:/lil/音乐播放器 --game-root D:/lil/LessonsInLove0.50.0-0.50.0-pc/game --output docs/tools/music --audio-base-url https://lilchineseproject.github.io/lil-music-audio/
 
 The output directory must be absent or empty. This script never changes game files.
 """
@@ -20,6 +20,7 @@ RUNTIME_FILES = (
     "index.html",
     "styles.css",
     "home-glass.css",
+    "ui-glass.css",
     "focus.css",
     "space-layout.css",
     "playlist.css",
