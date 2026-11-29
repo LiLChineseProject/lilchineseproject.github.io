@@ -1,0 +1,242 @@
+@font-face {
+  font-family: "LIL Profile";
+  src: url("https://lilchineseproject.github.io/lil-game-assets/assets/game-profiles/Hellowins.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.game-character-profile {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: #aaa;
+}
+.game-profile-background {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  pointer-events: none;
+}
+/* Source profiles bake the left menu into the character PNG. Cover it with a
+   stable copy so changing the right-side artwork never repaints the roster. */
+.game-profile-sidebar-matte {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 21.614583%;
+  border-right: .260417cqw solid #cc0066;
+  background: #e5e5e5;
+  pointer-events: none;
+}
+/* The source background is one composite PNG. This white cutout removes only
+   its baked-in Replays label; Generic is rendered above it. */
+.game-profile-replay-cutout {
+  position: absolute;
+  z-index: 1;
+  left: 75.5%;
+  top: 66%;
+  width: 18.5%;
+  height: 10%;
+  background: var(--profile-matte, #e5e5e5);
+  pointer-events: none;
+}
+.game-profile-controls {
+  position: absolute;
+  z-index: 3;
+  left: var(--outfit-left);
+  top: var(--outfit-top);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: max-content;
+  transform: translate(var(--outfit-shift), var(--outfit-rise));
+}
+.game-profile-outfit,
+.game-profile-avatar-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .45cqw;
+  width: max-content;
+  max-width: none;
+  margin: 0;
+  padding: .3125cqw;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #aaa;
+  font-family: "LIL Game Chinese", sans-serif;
+  font-size: var(--outfit-font);
+  font-weight: 400;
+  line-height: normal;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.game-profile-outfit { text-decoration: none; }
+.game-profile-outfit:hover { color: #cc0066; }
+.game-profile-outfit:active,
+.game-profile-avatar-toggle:active { transform: none; }
+.game-profile-avatar-toggle img {
+  display: block;
+  width: 3cqw;
+  height: 3cqw;
+  aspect-ratio: 1;
+  flex: none;
+  object-fit: contain;
+}
+.game-profile-avatar-toggle:hover { color: #cc0066; }
+.game-profile-outfit:focus-visible,
+.game-profile-avatar-toggle:focus-visible,
+.game-profile-return:focus-visible,
+.game-profile-home:focus-visible,
+.game-profile-language:focus-visible,
+.game-profile-phone-entry:focus-visible,
+.game-profile-entry:focus-visible {
+  outline: max(2px, .12cqw) solid #cc0066;
+  outline-offset: max(2px, .15cqw);
+}
+.game-profile-navigation {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+}
+.game-profile-navigation .game-menu-vbox { pointer-events: auto; }
+.game-profile-navigation:lang(zh) .game-menu-link { font-family: "LIL Game Chinese", sans-serif; }
+.game-profile-navigation .game-menu-current,
+.game-profile-navigation .game-menu-current:hover { color: #555; }
+.game-profile-bottom-nav {
+  position: absolute;
+  z-index: 4;
+  left: 3.125%;
+  bottom: 4.1667%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .3125cqw;
+  width: max-content;
+  max-width: 18%;
+  pointer-events: auto;
+}
+.game-profile-bottom-nav .game-menu-link {
+  width: max-content;
+  font-family: "LIL Game Chinese", sans-serif;
+}
+.game-character-profile:lang(en) .game-profile-bottom-nav .game-menu-link {
+  font-family: "LIL Game English", "LIL Game Chinese", sans-serif;
+}
+.game-profile-facts {
+  position: absolute;
+  z-index: 2;
+  /* Ren'Py aligns the complete seven-line vbox at yalign .38. The small
+     correction accounts for browser versus Ren'Py glyph metrics. */
+  top: calc(38% - .6cqw);
+  left: 85%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: max-content;
+  color: var(--profile-accent);
+  font-family: "LIL Profile", sans-serif;
+  font-size: 2.864583cqw;
+  font-weight: 400;
+  line-height: 1.127273;
+  white-space: nowrap;
+  /* Ren'Py uses absolute(2): keep two visible screen pixels outside the fill at every viewport size. */
+  -webkit-text-stroke: 4px #000;
+  paint-order: stroke fill;
+  pointer-events: none;
+  transform: translate(-85%, -38%);
+}
+.game-profile-fact-space { display: block; height: 1.127273em; }
+.game-profile-contact-row {
+  position: absolute;
+  z-index: 3;
+  top: 37%;
+  left: 56.7%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 5.2cqw;
+  align-items: start;
+  gap: 1.1cqw;
+  width: 41.4%;
+  height: 25%;
+  color: #2b2527;
+  font-family: "LIL Game Chinese", sans-serif;
+  font-size: 1.28cqw;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.game-profile-contact-block {
+  min-width: 0;
+  max-height: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #cc0066 transparent;
+}
+.game-profile-contact-block > span { display: block; margin-bottom: .25em; color: #a90056; white-space: nowrap; }
+.game-profile-contact-block p { margin: 0; overflow-wrap: anywhere; }
+.game-profile-contact-block a { color: #a90056; text-decoration-thickness: .04em; text-underline-offset: .14em; }
+.game-profile-contact-block a:hover { color: #cc0066; }
+.game-profile-phone-entry,
+.game-profile-phone-empty {
+  position: relative;
+  display: block;
+  width: 5.2cqw;
+  color: #a90056;
+  text-align: center;
+  text-decoration: none;
+}
+.game-profile-phone-entry img,
+.game-profile-phone-empty img { display: block; width: 100%; height: auto; }
+.game-profile-phone-entry span { display: block; margin-top: .2em; font-size: .65em; white-space: nowrap; }
+.game-profile-phone-entry:hover img { filter: brightness(1.12); }
+.game-profile-entry {
+  position: absolute;
+  z-index: 3;
+  top: 76.2%;
+  display: block;
+  width: 18.49%;
+  height: 18.52%;
+  overflow: hidden;
+  background: #050505;
+  -webkit-tap-highlight-color: transparent;
+}
+.game-profile-events { left: 50.94%; }
+.game-profile-generic { left: 75.4%; }
+.game-profile-entry img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.game-profile-entry-hover {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity .16s ease;
+}
+.game-profile-entry:hover .game-profile-entry-hover,
+.game-profile-entry:focus-visible .game-profile-entry-hover { opacity: 1; }
+.game-profile-generic-heading {
+  position: absolute;
+  z-index: 2;
+  top: 66%;
+  left: 75.5%;
+  display: block;
+  width: 18.5%;
+  height: 10%;
+  max-width: none;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-profile-entry-hover { transition: none; }
+}

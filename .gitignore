@@ -1,2 +1,10 @@
 __pycache__/
 *.pyc
+docs/assets/game-menu/
+docs/assets/game-profiles/
+docs/assets/finder-modes/
+docs/assets/finder-full-menu/
+docs/assets/finder-tracker/
+docs/assets/game-phone/
+docs/assets/guide-menu/
+docs/assets/fonts/Hellowins.ttf
