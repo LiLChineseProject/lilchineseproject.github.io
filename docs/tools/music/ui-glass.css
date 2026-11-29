@@ -2,6 +2,7 @@
 :root {
   --aura-glass-edge: rgba(222, 255, 250, .18);
   --aura-glass-highlight: rgba(255, 255, 255, .09);
+  font-family: "Segoe UI", Inter, "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Yu Gothic UI", Meiryo, sans-serif;
 }
 
 .brand-home,

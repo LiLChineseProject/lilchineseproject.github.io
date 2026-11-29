@@ -774,3 +774,45 @@ body.focus-open { overflow: hidden; }
   .focus-playlist { transition: none; }
   .focus-track-action.is-popping::after { animation-duration: .01ms; }
 }
+
+/* Keep the queue and favorite actions together in the header at every width. */
+.focus-header-right { gap: 4px; }
+.focus-quick-actions { display: flex; align-items: center; gap: 0; margin-right: 6px; }
+.focus-header-right .focus-track-action,
+.focus-header-right #focusPlaylistButton,
+.focus-header-right #focusFullscreen,
+.focus-header-right .focus-visualizer-button,
+.focus-header-right .focus-background-button {
+  position: relative; top: auto; right: auto;
+  display: grid; place-items: center;
+  flex: 0 0 42px; width: 42px; height: 42px;
+  padding: 0; border: 0; border-radius: 50%;
+  background: transparent; box-shadow: none; color: #e8f8f3;
+}
+.focus-header-right .focus-track-action svg,
+.focus-header-right #focusPlaylistButton svg,
+.focus-header-right #focusFullscreen svg { width: 20px; height: 20px; }
+.focus-header-right .heart-button.is-active { color: #ffaac4; }
+.focus-header-right #focusPlaylistButton.is-active { color: #b5f0e5; background: #b2efe119; }
+.focus-header-right .focus-track-action.is-popping::after {
+  animation: focus-queue-pop-header .9s cubic-bezier(.17,.67,.27,1) both;
+}
+@keyframes focus-queue-pop-header {
+  0% { opacity: 0; transform: translate(0, 9px) scale(.55); }
+  18% { opacity: 1; transform: translate(4px, 16px) scale(1.12); }
+  72% { opacity: 1; transform: translate(8px, 38px) scale(1); }
+  100% { opacity: 0; transform: translate(11px, 52px) scale(1.2); }
+}
+@media (max-width: 700px) {
+  .focus-header { padding-inline: 14px; }
+  .focus-header-right { right: 14px; gap: 2px; }
+  .focus-quick-actions { margin-right: 2px; }
+  .focus-header-right .focus-track-action,
+  .focus-header-right #focusPlaylistButton,
+  .focus-header-right #focusFullscreen,
+  .focus-header-right .focus-visualizer-button,
+  .focus-header-right .focus-background-button { flex-basis: 40px; width: 40px; height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-header-right .focus-track-action.is-popping::after { animation-duration: .01ms; }
+}
