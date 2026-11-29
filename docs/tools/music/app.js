@@ -170,9 +170,10 @@
     const current = track.id === state.currentId;
     const favorite = state.favorites.has(track.id);
     const artText = track.art === 'winter' ? '10°' : '♪';
+    const artImage = track.background ? '<img src="' + safe(track.background) + '" alt="" loading="lazy" decoding="async">' : '';
     return '<div class="track-row' + (current ? ' is-current' : '') + '">' +
       '<button class="track-select" data-action="play-track" data-id="' + safe(track.id) + '" aria-label="播放 ' + safe(track.title) + '">' +
-        '<span class="track-cover cover-art cover-' + track.art + '">' + artText + '</span>' +
+        '<span class="track-cover cover-art cover-' + track.art + '">' + artText + artImage + '</span>' +
         '<span class="track-info"><strong>' + safe(track.title) + '</strong><small>' + safe(track.artist) + '</small></span>' +
       '</button>' +
       '<span class="track-length">' + formatTime(track.duration) + '</span>' +
@@ -268,6 +269,7 @@
 
   function renderFavorites() {
     const favorites = favoriteTracks();
+    document.getElementById('favoritesCount').textContent = favorites.length;
     refs.favoriteTracks.innerHTML = favorites.map(trackMarkup).join('');
     refs.favoriteTracks.hidden = favorites.length === 0;
     refs.favoritesEmpty.hidden = favorites.length !== 0;
@@ -838,6 +840,15 @@
     greetingTimer = setTimeout(updateGreeting, Math.max(1000, nextChange - now));
   }
   updateGreeting();
+  const liveClock = document.getElementById('liveClock');
+  function updateClock() {
+    const now = new Date();
+    const time = now.toTimeString().slice(0, 8);
+    liveClock.dateTime = time;
+    liveClock.textContent = time;
+    setTimeout(updateClock, 1000 - now.getMilliseconds());
+  }
+  updateClock();
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) updateGreeting();
   });
@@ -847,8 +858,14 @@
     if (Number.isFinite(savedVolume) && savedVolume >= 0 && savedVolume <= 1) {
       audio.volume = savedVolume;
       refs.volumeRange.value = String(Math.round(savedVolume * 100));
-    } else audio.volume = 0.72;
-  } catch (_) { audio.volume = 0.72; }
+    } else {
+      audio.volume = 1;
+      refs.volumeRange.value = '100';
+    }
+  } catch (_) {
+    audio.volume = 1;
+    refs.volumeRange.value = '100';
+  }
   refs.volumeRange.style.setProperty('--fill', refs.volumeRange.value + '%');
   if ('mediaSession' in navigator) {
     try {
@@ -872,4 +889,76 @@
     previous: function () { stepTrack(-1, false); }
   });
   renderAll();
+
+  // Measure only the four current-track labels; leave library rows untouched.
+  (function initCurrentTextMotion() {
+    const labels = ['heroTitle', 'heroArtist', 'focusTitle', 'focusArtist']
+      .map(function (id) { return document.getElementById(id); });
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let pendingFrame = 0;
+
+    function measure(label) {
+      if (!label || !label.clientWidth) return;
+      const text = label.textContent;
+      let inner = label.firstElementChild;
+      if (!inner || !inner.classList.contains('aura-pan-text') || label.childNodes.length !== 1) {
+        inner = document.createElement('span');
+        inner.className = 'aura-pan-text';
+        inner.textContent = text;
+        label.replaceChildren(inner);
+      }
+      label.classList.remove('is-text-panning');
+      label.style.removeProperty('--pan-distance');
+      label.style.removeProperty('--pan-duration');
+      if (reducedMotion.matches || !text.trim()) return;
+
+      inner.style.whiteSpace = 'nowrap';
+      inner.style.display = 'inline-block';
+      const textWidth = inner.getBoundingClientRect().width;
+      inner.style.removeProperty('white-space');
+      inner.style.removeProperty('display');
+      const available = label.clientWidth;
+      const overflow = textWidth > available + 1;
+      const fadeSize = parseFloat(getComputedStyle(label).getPropertyValue('--aura-fade-size')) || 14;
+      const distance = Math.ceil(textWidth - available + 2 * fadeSize);
+      if (!overflow || distance <= 1) return;
+
+      label.style.setProperty('--pan-distance', distance + 'px');
+      label.style.setProperty('--pan-duration', Math.max(10, distance / 18).toFixed(1) + 's');
+      label.classList.add('is-text-panning');
+    }
+
+    function scheduleMeasure() {
+      if (pendingFrame) return;
+      pendingFrame = requestAnimationFrame(function () {
+        pendingFrame = 0;
+        labels.forEach(measure);
+      });
+    }
+
+    const contentObserver = new MutationObserver(scheduleMeasure);
+    labels.forEach(function (label) {
+      if (label) contentObserver.observe(label, { childList: true, characterData: true, subtree: true });
+    });
+    ['view-home', 'focusPage'].forEach(function (id) {
+      const section = document.getElementById(id);
+      if (section) contentObserver.observe(section, { attributes: true, attributeFilter: ['hidden'] });
+    });
+    const widths = new WeakMap();
+    const sizeObserver = new ResizeObserver(function (entries) {
+      if (entries.some(function (entry) {
+        const width = entry.contentRect.width;
+        if (widths.get(entry.target) === width) return false;
+        widths.set(entry.target, width);
+        return true;
+      })) scheduleMeasure();
+    });
+    labels.forEach(function (label) { if (label) sizeObserver.observe(label); });
+    window.addEventListener('resize', scheduleMeasure);
+    window.addEventListener('hashchange', scheduleMeasure);
+    window.addEventListener('aura:trackchange', scheduleMeasure);
+    reducedMotion.addEventListener('change', scheduleMeasure);
+    if (document.fonts) document.fonts.ready.then(scheduleMeasure);
+    scheduleMeasure();
+  })();
 })();

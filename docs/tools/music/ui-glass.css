@@ -1,9 +1,14 @@
 /* A shared glass surface for the library, navigation, and player controls. */
+@font-face{font-family:"AURA CJK";src:url("../../assets/fonts/SourceHanSansCN-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+
 :root {
   --aura-glass-edge: rgba(222, 255, 250, .18);
   --aura-glass-highlight: rgba(255, 255, 255, .09);
-  font-family: "Segoe UI", Inter, "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Yu Gothic UI", Meiryo, sans-serif;
+  font-family: "AURA CJK", "Segoe UI", Inter, "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Yu Gothic UI", Meiryo, sans-serif;
+  letter-spacing: .015em;
 }
+
+button, input, select, textarea { letter-spacing: inherit; }
 
 .brand-home,
 .topbar-mobile-brand {
@@ -44,6 +49,25 @@
 }
 
 .player-bar { box-shadow: 0 -12px 34px rgba(0, 5, 13, .23), inset 0 1px var(--aura-glass-highlight); }
+
+/* Match the footer's play control to the clean immersive play control. */
+#playButton {
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  color: #f7fbfa;
+}
+#playButton svg { width: 27px; height: 27px; fill: currentColor; stroke: none; }
+#playButton svg use { fill: currentColor; stroke: none; }
+#playButton:hover { background: #ffffff1b; color: #fff; transform: none; }
+
+@media (max-width: 700px) {
+  #playButton { width: 55px; height: 55px; }
+  #playButton svg { width: 26px; height: 26px; }
+}
 
 .search-box,
 .icon-button,
@@ -151,6 +175,18 @@
 }
 
 .track-row { border-bottom-color: rgba(228, 255, 251, .09); }
+.track-info strong {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.track-info small {
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.player-track-meta strong { font-size: 14px; font-weight: 500; }
+.player-track-meta span { font-size: 11px; }
 .track-row:hover,
 .track-row.is-current {
   background: linear-gradient(90deg, rgba(159, 234, 221, .17), rgba(159, 234, 221, .055));
@@ -199,6 +235,65 @@
 @media (prefers-reduced-motion: reduce) {
   .sort-menu { animation: none; }
   .sort-trigger .sort-chevron { transition: none; }
+}
+
+/* Keep the library centered across phone and desktop scroll containers. */
+.content { scrollbar-width: none; -ms-overflow-style: none; }
+.content::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* Only the current-track text gets the slow, reversible overflow motion. */
+#heroTitle .aura-pan-text,
+#heroArtist .aura-pan-text,
+#focusTitle .aura-pan-text,
+#focusArtist .aura-pan-text { font: inherit; letter-spacing: inherit; }
+
+#heroTitle, #heroArtist, #focusTitle, #focusArtist { --aura-fade-size: 14px; }
+#heroTitle, #focusTitle { --aura-fade-size: 24px; }
+
+#heroTitle.is-text-panning,
+#heroArtist.is-text-panning,
+#focusTitle.is-text-panning,
+#focusArtist.is-text-panning {
+  display: block;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+  -webkit-line-clamp: unset;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--aura-fade-size), #000 calc(100% - var(--aura-fade-size)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--aura-fade-size), #000 calc(100% - var(--aura-fade-size)), transparent);
+}
+
+#heroTitle.is-text-panning {
+  display: flex;
+  align-items: center;
+  min-height: 2.6em;
+}
+
+#heroArtist,
+#focusArtist {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#focusArtist { max-width: min(780px, 90vw); margin-inline: auto; }
+
+.is-text-panning > .aura-pan-text {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: max-content;
+  margin-inline-start: var(--aura-fade-size);
+  animation: aura-text-pan var(--pan-duration, 12s) linear infinite alternate;
+  will-change: transform;
+}
+
+@keyframes aura-text-pan {
+  0%, 7% { transform: translateX(0); }
+  93%, 100% { transform: translateX(calc(-1 * var(--pan-distance, 0px))); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-text-panning > .aura-pan-text { animation: none; will-change: auto; }
 }
 
 /* Touch taps should not leave a keyboard focus ring behind; keyboard focus remains visible. */
