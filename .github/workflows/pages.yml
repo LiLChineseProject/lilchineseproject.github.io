@@ -22,32 +22,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Upload as a separate job so the artifact is fully visible before deployment starts.
-  upload_pages:
-    name: Upload GitHub Pages artifact
-
-    runs-on: ubuntu-slim
-    permissions:
-      contents: read
-
-    steps:
-      # 1. Checkout repository
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      # 2. Upload only the docs directory to Pages
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: ./docs
-
-  # Job 2: Deploy only after the artifact upload job is complete and visible.
+  # Job 1: Deploy to GitHub Pages
   deploy_pages:
     name: Deploy to GitHub Pages
 
-    needs: upload_pages
     runs-on: ubuntu-slim
 
+    # Permissions required by GitHub Pages
     permissions:
       contents: read
       pages: write
@@ -58,16 +39,26 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      # 1. Configure GitHub Pages
+      # 1. Checkout repository
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # 2. Configure GitHub Pages
       - name: Setup Pages
         uses: actions/configure-pages@v6
 
-      # 2. Deploy to GitHub Pages
+      # 3. Upload only the docs directory to Pages
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./docs
+
+      # 4. Deploy to GitHub Pages
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
 
-  # Job 3: Sync to remote server
+  # Job 2: Sync to remote server
   sync_remote:
     name: Sync to Remote Server
 
