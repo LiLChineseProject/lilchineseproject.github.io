@@ -1248,7 +1248,7 @@ body.spoiler-only .topbar{display:none!important}
 body.fb-on{overflow:hidden}
 
 </style>
-<link rel="stylesheet" href="guide-ui.css?v=1">
+<link rel="stylesheet" href="guide-ui.css?v=2">
 </head>
 <body>
 <div class="topbar">
@@ -62018,7 +62018,7 @@ function renderGuide(){
     ${IMG.group?`<img class="guide-hero-art" src="${IMG.group}" alt="" aria-hidden="true">`:""}
     <div class="guide-hero-main">
       <div class="guide-wordmark">Lessons in Love</div>
-      <div class="guide-eyebrow">WALKTHROUGH · VERSION 0.61</div>
+      <div class="guide-eyebrow">WALKTHROUGH · 0.61</div>
       <h1 id="guideHeading">恋爱课程<br><span>全事件攻略</span></h1>
       <p>从主线推进到个人故事，按剧情顺序找到事件的触发条件与下一步。</p>
       <div class="guide-hero-actions"><a href="#ch1">从第一章开始 <span aria-hidden="true">→</span></a><a href="finder.html">查询单个事件 <span aria-hidden="true">↗</span></a></div>
@@ -62026,12 +62026,12 @@ function renderGuide(){
     <div class="guide-hero-stats"><span><b>${total}</b>事件</span><span><b>${DATA.routes.length}</b>角色路线</span><span><b>4</b>主线章节</span></div>
   </section>
   <nav class="guide-shortcuts" aria-label="常用攻略入口">
-    <a class="guide-shortcut" href="#ch1"><span class="guide-shortcut-top">01 / STORY</span><span><strong>主线攻略</strong><small>从第一章按顺序阅读</small></span><span class="guide-shortcut-arrow" aria-hidden="true">↗</span></a>
-    <a class="guide-shortcut" href="#routes"><span class="guide-shortcut-top">02 / CHARACTERS</span><span><strong>角色路线</strong><small>查看 35 位角色的个人线</small></span><span class="guide-shortcut-arrow" aria-hidden="true">↗</span></a>
-    <a class="guide-shortcut" href="#daily"><span class="guide-shortcut-top">03 / DAILY</span><span><strong>日常提升</strong><small>好感与欲望获取方式</small></span><span class="guide-shortcut-arrow" aria-hidden="true">↗</span></a>
-    <a class="guide-shortcut" href="finder.html"><span class="guide-shortcut-top">04 / FINDER</span><span><strong>事件查询</strong><small>只查看当前需要的事件</small></span><span class="guide-shortcut-arrow" aria-hidden="true">↗</span></a>
-    <a class="guide-shortcut" href="#happy"><span class="guide-shortcut-top">05 / SECRET</span><span><strong>快乐事件</strong><small>隐藏剧情与错过时限</small></span><span class="guide-shortcut-arrow" aria-hidden="true">↗</span></a>
-    <a class="guide-shortcut" href="#rescue"><span class="guide-shortcut-top">06 / RESCUE</span><span><strong>错过补救</strong><small>查询可补救事件与代码</small></span><span class="guide-shortcut-arrow" aria-hidden="true">↗</span></a>
+    <a class="guide-shortcut guide-shortcut--art" href="#ch1"><span class="guide-art" aria-hidden="true"><img src="assets/guide-menu/mainview1.png" alt="" width="1300" height="250" decoding="async"><img class="guide-art-hover" src="assets/guide-menu/mainview2.png" alt="" width="1300" height="250" decoding="async"></span><span class="guide-shortcut-copy"><strong>主线攻略</strong><small>从第一章按顺序阅读</small></span><span class="guide-shortcut-arrow" aria-hidden="true">↗</span></a>
+    <a class="guide-shortcut guide-shortcut--art" href="#routes"><span class="guide-art" aria-hidden="true"><img src="assets/guide-menu/charaview1.png" alt="" width="1300" height="250" decoding="async"><img class="guide-art-hover" src="assets/guide-menu/charaview2.png" alt="" width="1300" height="250" decoding="async"></span><span class="guide-shortcut-copy"><strong>角色路线</strong><small>查看 35 位角色的个人线</small></span><span class="guide-shortcut-arrow" aria-hidden="true">↗</span></a>
+    <a class="guide-shortcut guide-shortcut--art" href="#happy"><span class="guide-art" aria-hidden="true"><img src="assets/guide-menu/happyview1.png" alt="" width="1300" height="250" decoding="async"><img class="guide-art-hover" src="assets/guide-menu/happyview2.png" alt="" width="1300" height="250" decoding="async"></span><span class="guide-shortcut-copy"><strong>快乐事件</strong><small>隐藏剧情与错过时限</small></span><span class="guide-shortcut-arrow" aria-hidden="true">↗</span></a>
+    <a class="guide-shortcut guide-shortcut--utility" href="#daily"><span class="guide-shortcut-top">04 / DAILY</span><span><strong>日常提升</strong><small>好感与欲望获取方式</small></span><span class="guide-shortcut-arrow" aria-hidden="true">↗</span></a>
+    <a class="guide-shortcut guide-shortcut--utility" href="finder.html"><span class="guide-shortcut-top">05 / FINDER</span><span><strong>事件查询</strong><small>只查看当前需要的事件</small></span><span class="guide-shortcut-arrow" aria-hidden="true">↗</span></a>
+    <a class="guide-shortcut guide-shortcut--utility" href="#rescue"><span class="guide-shortcut-top">06 / RESCUE</span><span><strong>错过补救</strong><small>查询可补救事件与代码</small></span><span class="guide-shortcut-arrow" aria-hidden="true">↗</span></a>
   </nav>
   <div class="guide-intro-note">本攻略已更新至游戏 <b class="hl">0.61</b> 版本，完整收录主线、快乐事件与 35 位角色的个人线，共计 <b class="hl">1364 个事件</b>；事件数据源自攻略书与游戏脚本的整理提取，由 <b>摸鱼侠</b>、<b>摸力侠</b> 以及各位热心群友合力倾情制作。对游戏感兴趣的朋友，欢迎加入 QQ 群：<a href="https://qm.qq.com/q/vYpiIZJZzG" target="_blank" rel="noopener"><b class="hl">695987935</b></a>，或者 <a href="https://pd.qq.com/s/1083u7t69" target="_blank" rel="noopener"><b class="hl">QQ频道</b></a>；B 站关注 <a href="https://www.bilibili.com/read/readlist/rl830538" target="_blank" rel="noopener"><b class="hl">啦啦啦1733</b></a> 喵</div>
   ${GUIDE_HTML}`;
@@ -62055,8 +62055,8 @@ function renderStory(chKey){
     cur.list.push(e);
   });
   const imgs = {"ch1": IMG.misc.ch1_event};
-  return `<div class="chapter-kicker">Chapter ${{ch1:"I",ch2:"II",ch3:"III",ch4:"IV"}[chKey]}</div><div class="page-title">${name}</div>
-  <div class="page-sub">${subs[chKey]}</div>
+  return `<header class="guide-section-head"><img class="guide-section-art" src="assets/guide-menu/mainview1.png" alt="" width="1300" height="250"><h1 class="page-title">${name}</h1>
+  <div class="page-sub">${subs[chKey]}</div></header>
   ${groups.map(g=>`
     <div class="section-tag"><span class="dot"></span><h2>${esc(g.sec)}</h2><span class="line"></span></div>
     ${g.list.map(e=>evCard(e, {img: (e.no==="第一章主线91" && imgs.ch1) ? imgs.ch1 : undefined})).join("")}
@@ -62064,16 +62064,16 @@ function renderStory(chKey){
 }
 
 function renderHappy(){
-  return `<div class="page-title">快乐事件</div>
-  <div class="page-sub">隐藏的特殊事件，共 ${DATA.happy.length} 个。多数有时限或前置条件，错过即无法回头。</div>
+  return `<header class="guide-section-head"><img class="guide-section-art" src="assets/guide-menu/happyview1.png" alt="" width="1300" height="250"><h1 class="page-title">快乐事件</h1>
+  <div class="page-sub">隐藏的特殊事件，共 ${DATA.happy.length} 个。多数有时限或前置条件，错过即无法回头。</div></header>
   <div class="note pink">快乐事件往往与主线重置环环相扣：第 11–14、16、18、20–22 号事件必须在对应重置期间触发，否则永久错过。补救方法见「可错过事件补救」。</div>
   ${DATA.happy.map(e=>evCard(e, {img: e.no==="快乐事件17" ? IMG.misc.happy_event : undefined})).join("")}`;
 }
 
 function renderRoutes(){
   const chars = DATA.routes.slice().sort((a,b)=>a.name.localeCompare(b.name));
-  return `<div class="chapter-kicker">Character Routes</div><div class="page-title">个人线攻略</div>
-    <div class="page-sub">选择角色，查看她的事件顺序、触发条件与分支结果。</div>
+  return `<header class="guide-section-head"><img class="guide-section-art" src="assets/guide-menu/charaview1.png" alt="" width="1300" height="250"><h1 class="page-title">个人线攻略</h1>
+    <div class="page-sub">选择角色，查看她的事件顺序、触发条件与分支结果。</div></header>
     <div class="route-index-grid">${chars.map(r=>{
       const ci = charInfo(r.name);
       return `<a class="route-index-card" href="#route-${escAttr(r.name)}" style="--accent:${ci.color}">
@@ -62106,7 +62106,7 @@ function renderRoute(name){
     cur.ch = lastSep ? (nextCh[lastSep] || lastSep) : "第一章";
     groups.push(cur);
   }
-  return `<div class="chapter-kicker">Character Route</div><div class="route-hero" style="--accent:${ci.color}">
+  return `<div class="route-hero" style="--accent:${ci.color}">
     ${ci.avatar?`<img class="route-ava" src="${ci.avatar}" alt="${escAttr(r.name)}">`:`<div class="route-ava" style="display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:var(--bg)">${esc(r.name[0])}</div>`}
     <div class="rh-t">
       <div class="en">${esc(r.name)} 个人线</div>
