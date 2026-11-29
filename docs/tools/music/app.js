@@ -48,6 +48,20 @@
       return Array.isArray(ids) ? ids.filter(function (id) { return valid.has(id); }) : [];
     } catch (_) { return []; }
   }
+  const sortModes = [
+    ['default', '默认顺序'],
+    ['title-asc', '曲名 · A → Z'], ['title-desc', '曲名 · Z → A'],
+    ['artist-asc', '歌手 · A → Z'], ['artist-desc', '歌手 · Z → A'],
+    ['duration-asc', '时长 · 短 → 长'], ['duration-desc', '时长 · 长 → 短']
+  ];
+  const sortLabels = new Map(sortModes);
+  const sortCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  function storedSort(view) {
+    try {
+      const value = localStorage.getItem('aura-sort-' + view);
+      return sortLabels.has(value) ? value : 'default';
+    } catch (_) { return 'default'; }
+  }
   const state = {
     tracks: gameTracks,
     queue: [sample.id],
@@ -57,6 +71,7 @@
     favorites: new Set(storedTrackIds('aura-favorites')),
     view: 'home',
     query: '',
+    sort: { library: storedSort('library'), favorites: storedSort('favorites') },
     recentIds: storedTrackIds('aura-recent').slice(0, 4),
     shuffle: false,
     repeat: 'off'
@@ -158,11 +173,82 @@
     '</div>';
   }
 
-  function visibleLibraryTracks() {
+  function sortTracks(tracks, mode) {
+    if (mode === 'default') return tracks;
+    const parts = mode.split('-');
+    const field = parts[0];
+    const direction = parts[1] === 'desc' ? -1 : 1;
+    return tracks.slice().sort(function (left, right) {
+      if (field === 'duration') {
+        const leftKnown = Number.isFinite(left.duration);
+        const rightKnown = Number.isFinite(right.duration);
+        if (!leftKnown || !rightKnown) return leftKnown === rightKnown ? 0 : leftKnown ? -1 : 1;
+        return (left.duration - right.duration) * direction;
+      }
+      return sortCollator.compare(left[field] || '', right[field] || '') * direction;
+    });
+  }
+
+  function filteredLibraryTracks() {
     const query = state.query.trim().toLocaleLowerCase();
     return state.tracks.filter(function (track) {
       return !query || (track.title + ' ' + track.artist + ' ' + (track.path || '')).toLocaleLowerCase().includes(query);
     });
+  }
+
+  function visibleLibraryTracks() {
+    return sortTracks(filteredLibraryTracks(), state.sort.library);
+  }
+
+  function favoriteTracks() {
+    return sortTracks(state.tracks.filter(function (track) { return state.favorites.has(track.id); }), state.sort.favorites);
+  }
+
+  function renderSortControls() {
+    document.querySelectorAll('.sort-control').forEach(function (control) {
+      const view = control.dataset.sortView;
+      const menu = control.querySelector('.sort-menu');
+      if (!menu.childElementCount) {
+        menu.innerHTML = sortModes.map(function (option) {
+          return '<button class="sort-option" type="button" data-sort-option="' + option[0] +
+            '" aria-pressed="false">' + option[1] + '</button>';
+        }).join('');
+      }
+      const label = sortLabels.get(state.sort[view]);
+      control.querySelector('.sort-current').textContent = label;
+      control.querySelector('.sort-trigger').setAttribute('aria-label',
+        (view === 'library' ? '音乐库' : '我喜欢') + '排序：' + label);
+      menu.querySelectorAll('.sort-option').forEach(function (button) {
+        const selected = button.dataset.sortOption === state.sort[view];
+        button.classList.toggle('is-selected', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
+    });
+  }
+
+  function setSortMenuOpen(view, open, restoreFocus) {
+    document.querySelectorAll('.sort-control').forEach(function (control) {
+      const active = open && control.dataset.sortView === view;
+      const menu = control.querySelector('.sort-menu');
+      const trigger = control.querySelector('.sort-trigger');
+      const focusInMenu = menu.contains(document.activeElement);
+      menu.hidden = !active;
+      trigger.setAttribute('aria-expanded', String(active));
+      if (!active && restoreFocus && focusInMenu) trigger.focus({ preventScroll: true });
+      if (active) {
+        const buttonBounds = trigger.getBoundingClientRect();
+        const spaceBelow = document.querySelector('.player-bar').getBoundingClientRect().top - buttonBounds.bottom - 8;
+        const spaceAbove = buttonBounds.top - document.querySelector('.topbar').getBoundingClientRect().bottom - 8;
+        const openUp = spaceBelow < sortModes.length * 44 + 12 && spaceAbove > spaceBelow;
+        menu.classList.toggle('opens-up', openUp);
+        menu.style.maxHeight = Math.max(88, Math.min(355, openUp ? spaceAbove : spaceBelow)) + 'px';
+        menu.querySelector('.is-selected').focus({ preventScroll: true });
+      }
+    });
+  }
+
+  function closeSortMenus(restoreFocus) {
+    setSortMenuOpen(null, false, restoreFocus);
   }
 
   function renderRecent() {
@@ -174,7 +260,7 @@
   }
 
   function renderFavorites() {
-    const favorites = state.tracks.filter(function (track) { return state.favorites.has(track.id); });
+    const favorites = favoriteTracks();
     refs.favoriteTracks.innerHTML = favorites.map(trackMarkup).join('');
     refs.favoriteTracks.hidden = favorites.length === 0;
     refs.favoritesEmpty.hidden = favorites.length !== 0;
@@ -187,6 +273,8 @@
   function renderLists() {
     const query = state.query.trim();
     const visible = visibleLibraryTracks();
+    const featureTrack = filteredLibraryTracks()[0];
+    renderSortControls();
     renderRecent();
     refs.libraryTracks.innerHTML = visible.length ? visible.map(trackMarkup).join('') :
       '<div class="list-empty">没有找到匹配的歌曲。试试其他关键词，或导入本地音乐。</div>';
@@ -199,9 +287,9 @@
     document.getElementById('librarySummary').textContent = visible.length + (query ? ' 条搜索结果' : ' 个音频文件');
     document.getElementById('libraryTitle').innerHTML = query ? '搜索<em>结果。</em>' : '你的<em>音乐室。</em>';
     const featureArt = document.getElementById('libraryFeatureArt');
-    featureArt.style.backgroundImage = visible[0] && visible[0].background ?
-      'url(' + JSON.stringify(visible[0].background) + ')' : '';
-    featureArt.textContent = visible[0] && visible[0].background ? '' : '♪';
+    featureArt.style.backgroundImage = featureTrack && featureTrack.background ?
+      'url(' + JSON.stringify(featureTrack.background) + ')' : '';
+    featureArt.textContent = featureTrack && featureTrack.background ? '' : '♪';
   }
 
   function renderQueue() {
@@ -309,6 +397,7 @@
 
   function switchView(view) {
     if (!['home', 'library', 'favorites'].includes(view)) return;
+    closeSortMenus(false);
     state.view = view;
     document.querySelectorAll('.view').forEach(function (section) {
       const active = section.id === 'view-' + view;
@@ -360,7 +449,7 @@
     if (list === refs.libraryTracks) {
       setQueue(visibleLibraryTracks(), document.getElementById('libraryCollectionTitle').textContent);
     } else if (list === refs.favoriteTracks) {
-      setQueue(state.tracks.filter(function (item) { return state.favorites.has(item.id); }), '我喜欢');
+      setQueue(favoriteTracks(), '我喜欢');
     } else if (list === refs.homeTracks) {
       setQueue(state.recentIds.map(function (recentId) { return trackIndex.get(recentId); }).filter(Boolean), '最近播放');
     } else {
@@ -543,6 +632,25 @@
   }
 
   document.addEventListener('click', function (event) {
+    const sortTrigger = event.target.closest('[data-sort-trigger]');
+    if (sortTrigger) {
+      const control = sortTrigger.closest('.sort-control');
+      setSortMenuOpen(control.dataset.sortView, control.querySelector('.sort-menu').hidden, false);
+      return;
+    }
+    const sortOption = event.target.closest('[data-sort-option]');
+    if (sortOption) {
+      const view = sortOption.closest('.sort-control').dataset.sortView;
+      const mode = sortOption.dataset.sortOption;
+      if (sortLabels.has(mode)) {
+        state.sort[view] = mode;
+        try { localStorage.setItem('aura-sort-' + view, mode); } catch (_) {}
+        renderLists();
+      }
+      closeSortMenus(true);
+      return;
+    }
+    if (!event.target.closest('.sort-control')) closeSortMenus(false);
     const action = event.target.closest('[data-action]');
     if (action) {
       const id = action.dataset.id;
@@ -646,9 +754,13 @@
     const track = currentTrack();
     if (Number.isFinite(audio.duration)) track.duration = audio.duration;
     renderTime();
-    document.querySelectorAll('.track-row.is-current .track-length').forEach(function (length) {
-      length.textContent = formatTime(track.duration);
-    });
+    if (state.sort.library.startsWith('duration-') || state.sort.favorites.startsWith('duration-')) {
+      renderLists();
+    } else {
+      document.querySelectorAll('.track-row.is-current .track-length').forEach(function (length) {
+        length.textContent = formatTime(track.duration);
+      });
+    }
     renderQueue();
   });
   audio.addEventListener('ended', function () { stepTrack(1, true); });
@@ -659,6 +771,10 @@
   document.addEventListener('keydown', function (event) {
     if (document.body.classList.contains('focus-open')) return;
     if (event.key === 'Escape') {
+      if (document.querySelector('.sort-trigger[aria-expanded="true"]')) {
+        closeSortMenus(true);
+        return;
+      }
       if (!refs.importModal.hidden) closeImport();
       else if (document.body.classList.contains('mobile-menu-open')) closeMobileMenu(true);
       else closePanel(true);
