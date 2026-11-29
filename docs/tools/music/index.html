@@ -9,11 +9,11 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="home-glass.css">
-  <link rel="stylesheet" href="focus.css?v=desktop-20261129-1">
+  <link rel="stylesheet" href="focus.css?v=controls-20261129-1">
   <link rel="stylesheet" href="space-layout.css">
   <link rel="stylesheet" href="playlist.css">
-  <link rel="stylesheet" href="ui-glass.css?v=desktop-20261129-1">
-  <script src="catalog.js?v=asset-split-20261129-1" defer></script>
+  <link rel="stylesheet" href="ui-glass.css?v=fonts-20261129-1">
+  <script src="catalog.js?v=metadata-20261129-1" defer></script>
   <script src="playlist.js" defer></script>
   <script src="app.js?v=asset-split-20261129-1" defer></script>
   <script src="https://lilchineseproject.github.io/lil-music-audio/sample-spectrum.js" defer></script>
@@ -132,17 +132,17 @@
 
     <header class="focus-header">
       <button class="focus-back focus-close-button" id="focusClose" aria-label="返回播放器" title="返回播放器"><svg><use href="#i-arrow"/></svg><span>返回播放器</span></button>
-      <div class="focus-header-right"><span class="focus-live"><i></i><span id="focusLiveText">等待播放</span></span><button class="focus-back focus-visualizer-button" id="focusModeToggle" type="button" aria-label="切换为频谱可视化" title="切换为频谱可视化"><svg><use href="#i-spectrum-mode"/></svg></button><div class="focus-background-picker"><button class="focus-back focus-background-button" id="focusBackgroundButton" type="button" aria-label="当前歌曲背景选项" aria-expanded="false" aria-controls="focusBackgroundMenu" title="当前歌曲背景选项"><svg><use href="#i-image"/></svg><span>背景</span></button><div class="focus-background-menu" id="focusBackgroundMenu" role="group" aria-label="当前歌曲背景选项" hidden><button id="focusBackgroundReset" type="button" disabled>恢复默认背景</button><button id="focusBackgroundChoose" type="button">自选图片</button><p>仅应用于当前歌曲 · 本次打开有效</p></div></div></div>
+      <div class="focus-header-right"><span class="focus-live"><i></i><span id="focusLiveText">等待播放</span></span><div class="focus-quick-actions"><button class="focus-track-action" id="focusAddQueue" type="button" aria-label="将当前歌曲加入播放队列" title="加入播放队列"><svg><use href="#i-queue-add"/></svg><span>加入队列</span></button><button class="focus-track-action heart-button" data-action="favorite-current" type="button" aria-label="收藏当前歌曲" title="收藏"><svg><use href="#i-heart"/></svg><span>喜欢</span></button></div><button class="focus-control" id="focusPlaylistButton" aria-label="展开播放列表" aria-expanded="false" aria-controls="focusPlaylist" title="播放列表"><svg><use href="#i-queue"/></svg></button><button class="focus-control" id="focusFullscreen" aria-label="进入全屏纯净画面" aria-pressed="false" title="全屏纯净画面"><svg><use href="#i-expand"/></svg></button><button class="focus-back focus-visualizer-button" id="focusModeToggle" type="button" aria-label="切换为频谱可视化" title="切换为频谱可视化"><svg><use href="#i-spectrum-mode"/></svg></button><div class="focus-background-picker"><button class="focus-back focus-background-button" id="focusBackgroundButton" type="button" aria-label="当前歌曲背景选项" aria-expanded="false" aria-controls="focusBackgroundMenu" title="当前歌曲背景选项"><svg><use href="#i-image"/></svg><span>背景</span></button><div class="focus-background-menu" id="focusBackgroundMenu" role="group" aria-label="当前歌曲背景选项" hidden><button id="focusBackgroundReset" type="button" disabled>恢复默认背景</button><button id="focusBackgroundChoose" type="button">自选图片</button><p>仅应用于当前歌曲 · 本次打开有效</p></div></div></div>
     </header>
 
-    <div class="focus-track"><div class="focus-track-line"><span></span> NOW PLAYING <span></span></div><div class="focus-mobile-actions"><button class="focus-track-action" id="focusAddQueue" type="button" aria-label="将当前歌曲加入播放队列" title="加入播放队列"><svg><use href="#i-queue-add"/></svg><span>加入队列</span></button><button class="focus-track-action heart-button" data-action="favorite-current" type="button" aria-label="收藏当前歌曲" title="收藏"><svg><use href="#i-heart"/></svg><span>喜欢</span></button></div><span class="focus-queue-status" id="focusQueueStatus" role="status" aria-live="polite"></span><h1 id="focusTitle">10℃ (LOOP)</h1><p id="focusArtist">しゃろう</p><div class="focus-track-source"><span></span><span id="focusSource">内置试听 · MP3</span></div></div>
+    <div class="focus-track"><div class="focus-track-line"><span></span> NOW PLAYING <span></span></div><span class="focus-queue-status" id="focusQueueStatus" role="status" aria-live="polite"></span><h1 id="focusTitle">10℃ (LOOP)</h1><p id="focusArtist">しゃろう</p><div class="focus-track-source"><span></span><span id="focusSource">内置试听 · MP3</span></div></div>
 
     <footer class="focus-footer">
       <div class="focus-seek"><span id="focusCurrentTime">0:00</span><input id="focusSeekRange" type="range" min="0" max="100" value="0" aria-label="沉浸模式播放进度"><span id="focusDurationTime">2:54</span></div>
       <div class="focus-footer-row">
         <div class="focus-mode-group" aria-label="可视化模式"><button class="is-active" id="focusOrbitMode" aria-pressed="true">光环</button><button id="focusSpectrumMode" aria-pressed="false">频谱</button></div>
         <div class="focus-controls"><button class="focus-control focus-mobile-heart heart-button" data-action="favorite-current" aria-label="收藏当前歌曲" title="收藏"><svg><use href="#i-heart"/></svg></button><button class="focus-control mode-toggle" id="focusShuffle" data-action="shuffle" aria-label="随机播放：关闭" aria-pressed="false" title="随机播放：关闭"><svg><use href="#i-shuffle"/></svg></button><button class="focus-control" id="focusPrev" aria-label="上一首" title="上一首"><svg><use href="#i-prev"/></svg></button><button class="focus-control-main" id="focusPlay" aria-label="播放" title="播放"><svg><use href="#i-play"/></svg></button><button class="focus-control" id="focusNext" aria-label="下一首" title="下一首"><svg><use href="#i-next"/></svg></button><button class="focus-control mode-toggle" id="focusRepeat" data-action="repeat" aria-label="循环播放：关闭" aria-pressed="false" title="循环播放：关闭"><svg><use href="#i-repeat"/></svg></button></div>
-        <div class="focus-extras"><button class="focus-control" id="focusPlaylistButton" aria-label="展开播放列表" aria-expanded="false" aria-controls="focusPlaylist" title="播放列表"><svg><use href="#i-queue"/></svg></button><button class="focus-control" id="focusMute" aria-label="静音" title="静音"><svg><use href="#i-volume"/></svg></button><input id="focusVolume" type="range" min="0" max="100" value="72" aria-label="沉浸模式音量"><button class="focus-control" id="focusFullscreen" aria-label="进入全屏纯净画面" aria-pressed="false" title="全屏纯净画面"><svg><use href="#i-expand"/></svg></button></div>
+        <div class="focus-extras"><button class="focus-control" id="focusMute" aria-label="静音" title="静音"><svg><use href="#i-volume"/></svg></button><input id="focusVolume" type="range" min="0" max="100" value="72" aria-label="沉浸模式音量"></div>
       </div>
       <div class="focus-footer-caption">TAKE A BREATH <span>·</span> STAY IN THE SOUND</div>
     </footer>
