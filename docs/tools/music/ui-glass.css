@@ -205,6 +205,14 @@
 button, a, [role="button"], input, select, textarea {
   -webkit-tap-highlight-color: transparent;
 }
+body, body *:not(input):not(textarea):not([contenteditable="true"]) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+input, textarea, [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
 @media (hover: none) and (pointer: coarse) {
   button:focus:not(:focus-visible),
   a:focus:not(:focus-visible),
