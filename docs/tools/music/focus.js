@@ -42,6 +42,8 @@
   let lastFrame = 0;
   let energy = 0;
   const customBackgrounds = new Map();
+  const backgroundRequests = new Map();
+  let backgroundRequestSerial = 0;
   let pendingBackgroundTrackId = null;
   let entryFocus = null;
   let mode = 'orbit';
@@ -404,9 +406,16 @@
       liveText.textContent = '请选择图片文件';
       return;
     }
+    const requestId = ++backgroundRequestSerial;
+    backgroundRequests.set(trackId, requestId);
     const url = URL.createObjectURL(file);
     const image = new Image();
     image.onload = function () {
+      if (backgroundRequests.get(trackId) !== requestId) {
+        URL.revokeObjectURL(url);
+        return;
+      }
+      backgroundRequests.delete(trackId);
       const previous = customBackgrounds.get(trackId);
       customBackgrounds.set(trackId, url);
       if (previous) URL.revokeObjectURL(previous);
@@ -415,6 +424,8 @@
     };
     image.onerror = function () {
       URL.revokeObjectURL(url);
+      if (backgroundRequests.get(trackId) !== requestId) return;
+      backgroundRequests.delete(trackId);
       liveText.textContent = '图片无法读取';
       backgroundInput.value = '';
     };
@@ -501,6 +512,7 @@
   });
   resetBackground.addEventListener('click', function () {
     const trackId = player.getCurrentTrack().id;
+    backgroundRequests.delete(trackId);
     const previous = customBackgrounds.get(trackId);
     customBackgrounds.delete(trackId);
     if (previous) URL.revokeObjectURL(previous);
