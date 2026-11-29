@@ -108,6 +108,9 @@
   let displayedBackground = null;
   let panelReturnFocus = null;
   let menuReturnFocus = null;
+  let playRequestSerial = 0;
+  let warmAudio = null;
+  let warmTrackId = null;
   const queueView = window.AuraPlaylistView.create({
     list: refs.sideQueue,
     count: document.getElementById('queueCount'),
@@ -393,6 +396,8 @@
       button.setAttribute('aria-label', '循环播放：' + ({ off: '关闭', all: '列表循环', one: '单曲循环' })[state.repeat]);
       button.title = button.getAttribute('aria-label');
     });
+    if (state.shuffle || state.repeat === 'one') clearWarmTrack();
+    else maybeWarmNextTrack();
     renderQueue();
   }
 
@@ -452,6 +457,45 @@
     return true;
   }
 
+  function clearWarmTrack() {
+    if (warmAudio) {
+      warmAudio.removeAttribute('src');
+      warmAudio.load();
+    }
+    warmAudio = null;
+    warmTrackId = null;
+  }
+
+  function maybeWarmNextTrack() {
+    // Warm the next song only while the active media request is idle and the
+    // current song has enough audio buffered to keep playing smoothly.
+    if (audio.paused || audio.readyState < 3 || state.queue.length < 2 || state.shuffle || state.repeat === 'one') return;
+    const connection = navigator.connection;
+    if (connection && (connection.saveData || /(?:^|\b)(?:slow-2g|2g)(?:\b|$)/.test(connection.effectiveType || ''))) return;
+    const duration = Number.isFinite(audio.duration) ? audio.duration : currentTrack().duration;
+    let bufferedUntil = 0;
+    for (let i = 0; i < audio.buffered.length; i += 1) {
+      if (audio.buffered.start(i) <= audio.currentTime + 1 && audio.buffered.end(i) > audio.currentTime) {
+        bufferedUntil = audio.buffered.end(i);
+        break;
+      }
+    }
+    const bufferedAhead = bufferedUntil - audio.currentTime;
+    if (warmAudio && (bufferedAhead < 20 || audio.networkState === audio.NETWORK_LOADING)) clearWarmTrack();
+    if (!Number.isFinite(duration) ||
+        (bufferedUntil < duration - 1 && (audio.networkState !== audio.NETWORK_IDLE || bufferedAhead < 45))) return;
+    const nextPosition = state.queuePosition + 1;
+    if (nextPosition >= state.queue.length && state.repeat !== 'all') return;
+    const nextTrack = trackIndex.get(state.queue[nextPosition % state.queue.length]);
+    if (!nextTrack || nextTrack.local || nextTrack.id === state.currentId || !/^https:\/\//.test(nextTrack.src)) return;
+    if (warmTrackId === nextTrack.id) return;
+    clearWarmTrack();
+    warmAudio = new Audio();
+    warmAudio.preload = 'auto';
+    warmTrackId = nextTrack.id;
+    warmAudio.src = nextTrack.src;
+  }
+
   function seedQueueFor(id, list) {
     const track = trackIndex.get(id);
     if (!track) return;
@@ -469,6 +513,8 @@
   async function playTrack(id, queuePosition) {
     const track = trackIndex.get(id);
     if (!track) return;
+    const requestSerial = ++playRequestSerial;
+    if (warmTrackId && (warmTrackId !== id || warmAudio.readyState < 3)) clearWarmTrack();
     const queueChanged = !state.queue.includes(id);
     if (queueChanged) { state.queue.push(id); state.queueSource = '当前播放列表'; }
     const nextPosition = Number.isInteger(queuePosition) && state.queue[queuePosition] === id ?
@@ -494,7 +540,11 @@
     }
     try {
       await audio.play();
-    } catch (_) {
+      if (requestSerial !== playRequestSerial) return;
+      if (warmTrackId === id) clearWarmTrack();
+      maybeWarmNextTrack();
+    } catch (error) {
+      if (requestSerial !== playRequestSerial || (error && error.name === 'AbortError')) return;
       showToast(track.category === 'local' ? '当前浏览器无法播放此文件。' :
         '无法读取这首音频。请稍后重试，或使用本地导入。');
       renderPlayback();
@@ -511,10 +561,6 @@
     if (fromEnd && state.repeat === 'one') {
       audio.currentTime = 0;
       playTrack(state.currentId, state.queuePosition);
-      return;
-    }
-    if (!fromEnd && direction < 0 && audio.currentTime > 3) {
-      audio.currentTime = 0;
       return;
     }
     const index = state.queuePosition;
@@ -758,6 +804,12 @@
   });
   audio.addEventListener('play', renderPlayback);
   audio.addEventListener('pause', renderPlayback);
+  audio.addEventListener('waiting', function () {
+    if (warmTrackId !== state.currentId) clearWarmTrack();
+  });
+  audio.addEventListener('progress', maybeWarmNextTrack);
+  audio.addEventListener('canplaythrough', maybeWarmNextTrack);
+  audio.addEventListener('timeupdate', maybeWarmNextTrack);
   audio.addEventListener('timeupdate', renderTime);
   audio.addEventListener('durationchange', function () {
     const track = currentTrack();
@@ -800,6 +852,7 @@
     }
   });
   window.addEventListener('beforeunload', function () {
+    clearWarmTrack();
     state.tracks.forEach(function (track) { if (track.local) URL.revokeObjectURL(track.src); });
     if (bundledSampleUrl) URL.revokeObjectURL(bundledSampleUrl);
   });

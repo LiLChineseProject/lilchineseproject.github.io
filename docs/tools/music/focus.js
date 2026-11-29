@@ -348,7 +348,7 @@
         sum += visibleBands[i];
       }
       energy = energy * .7 + sum / (visibleBands.length * 255) * .3;
-      liveText.textContent = '真实音频频谱';
+      if (liveText.textContent !== '真实音频频谱') liveText.textContent = '真实音频频谱';
     } else {
       for (let i = 0; i < visibleBands.length; i += 1) visibleBands[i] *= .82;
       energy *= .9;

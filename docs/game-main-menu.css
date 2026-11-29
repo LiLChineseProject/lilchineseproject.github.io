@@ -1,0 +1,227 @@
+/* Main menu preview: the game's cover and controls occupy one 16:9 window. */
+@font-face {
+  font-family: "LIL Game English";
+  src: url("https://lilchineseproject.github.io/lil-game-assets/assets/game-menu/Amoreiza-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "LIL Game Chinese";
+  src: url("https://lilchineseproject.github.io/lil-game-assets/assets/game-menu/MiSans-Regular.woff2?v=8") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+.game-window { display: contents; }
+.game-rotate-hint { display: none; }
+body.game-menu-home {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100dvh;
+  min-height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  background: #050505 !important;
+}
+body.game-menu-home.bgimg-on::before,
+body.game-menu-home.bgimg-on::after { display: none; }
+body.game-menu-home .game-window {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  width: min(100vw, 177.7778dvh);
+  height: min(100dvh, 56.25vw);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bg);
+  transform: translateZ(0);
+}
+@media (max-width: 900px) and (orientation: portrait) {
+  body.game-menu-home .game-window { display: none; }
+  body.game-menu-home .game-rotate-hint {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: min(90vw, 340px);
+    color: #f6f2f5;
+    text-align: center;
+  }
+  .game-rotate-icon { color: #ff2b95; font-size: 64px; line-height: 1; }
+  .game-rotate-hint p { margin: 0; font-size: 24px; font-weight: 700; }
+  .game-rotate-hint small { color: #aaa; font-size: 14px; }
+}
+
+/* The home composition uses the game's 1920 × 1080 cover and overlay. */
+body.game-menu-home .topbar,
+body.game-menu-home .sidebar,
+body.game-menu-home .scrim,
+body.game-menu-home .to-top { display: none !important; }
+body.game-menu-home .layout { display: block; height: 100%; min-height: 0; padding: 0; }
+body.game-menu-home main {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.game-main-menu {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+  color: #aaa;
+}
+.game-menu-screen-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.game-menu-cover,
+.game-menu-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  pointer-events: none;
+}
+.game-menu-cover { z-index: 0; }
+.game-menu-overlay { z-index: 1; }
+.game-menu-nav { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* screens.rpy navigation(): xpos 60, yalign .5, spacing gui.navigation_spacing.
+   gui.rpy: 1920 × 1080, font 33, button border 6, navigation spacing 6. */
+.game-menu-vbox {
+  position: absolute;
+  left: 3.125%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: 20%;
+  align-items: stretch;
+  gap: .3125cqw;
+  transform: translateY(-50%);
+  pointer-events: auto;
+}
+.game-menu-link {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: .3125cqw 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #aaa;
+  font-family: "LIL Game English", "LIL Game Chinese", sans-serif;
+  font-size: 1.71875cqw;
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: 0;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color .16s ease;
+}
+.game-main-menu:lang(zh) .game-menu-link,
+.game-secondary-menu:lang(zh) .game-menu-link { font-family: "LIL Game Chinese", sans-serif; }
+.game-menu-dialog-panel { font-family: "LIL Game English", "LIL Game Chinese", sans-serif; }
+.game-menu-link:hover,
+.game-menu-link:focus-visible {
+  color: #cc0066;
+  background: transparent;
+  text-decoration: none;
+}
+.game-menu-link:focus-visible { outline: 2px solid #cc0066; outline-offset: 3px; }
+.game-menu-dialog {
+  position: fixed;
+  z-index: 120;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, .76);
+}
+.game-menu-dialog[hidden] { display: none !important; }
+.game-menu-dialog-panel {
+  width: min(960px, 100%);
+  max-height: 82%;
+  overflow: auto;
+  padding: 26px;
+  border: 8px solid #ff2b95;
+  outline: 8px solid #050505;
+  background: #fff;
+  box-shadow: 0 20px 65px rgba(0, 0, 0, .42);
+  color: #333;
+}
+.game-menu-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.game-menu-dialog-head h2 { margin: 0; color: #111; font-size: clamp(24px, 3vw, 36px); }
+.game-menu-dialog-head button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: #777;
+  font-size: 32px;
+  line-height: 1;
+  cursor: pointer;
+}
+.game-menu-dialog-head button:hover { color: #cc0066; }
+.game-menu-other-panel { width: min(500px, 100%); }
+.game-menu-other-panel > a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 11px 2px;
+  border-bottom: 1px solid #ddd;
+  color: #555;
+  font-size: 18px;
+  text-decoration: none;
+}
+.game-menu-other-panel > a:hover { color: #cc0066; }
+.game-menu-picker-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.game-menu-image-choice {
+  min-width: 0;
+  padding: 0;
+  border: 3px solid transparent;
+  background: #eee;
+  color: #555;
+  text-align: left;
+  cursor: pointer;
+}
+.game-menu-image-choice:hover,
+.game-menu-image-choice.selected { border-color: #cc0066; }
+.game-menu-image-choice:focus-visible { outline: 3px solid #cc0066; outline-offset: 3px; }
+.game-menu-image-choice img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
+
+@media (max-width: 760px) {
+  .game-menu-dialog { padding: 14px; }
+  .game-menu-dialog-panel { padding: 16px; border-width: 5px; outline-width: 5px; }
+  .game-menu-picker-grid { grid-template-columns: 1fr; gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-menu-link { transition: none; }
+}

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101a21">
-  <meta name="description" content="恋爱课程攻略书的功能空间：音乐室及后续独立工具。">
+  <meta name="description" content="恋爱课程攻略书的功能空间：原版攻略镜像、音乐室与游戏模式。">
   <link rel="icon" href="music/assets/favicon.svg" type="image/svg+xml">
   <title>功能站 · 恋爱课程攻略书</title>
   <style>
@@ -14,66 +14,119 @@
     * { box-sizing: border-box; }
     button, input, select, textarea { letter-spacing: inherit; }
     body { min-height: 100vh; margin: 0; color: #eef7f3; background: #0d171e; }
-    body::before { content: ""; position: fixed; inset: -25px; z-index: -2; background: url("music/assets/aboxabox42.webp") center / cover no-repeat; filter: blur(34px) saturate(.8); opacity: .38; }
+    body::before { content: ""; position: fixed; inset: -25px; z-index: -2; background: url("https://lilchineseproject.github.io/lil-game-assets/assets/game-menu/main_menusfw.png") center / cover no-repeat; filter: blur(34px) saturate(.8); opacity: .38; }
     body::after { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(120deg, #08131de8 0%, #101b24c9 58%, #10151fdd 100%); }
     a { color: inherit; text-decoration: none; }
     a:focus-visible { outline: 2px solid #b0eae0; outline-offset: 5px; }
-    .top { display: flex; align-items: center; justify-content: space-between; gap: 20px; max-width: 1240px; margin: auto; padding: 28px clamp(24px, 5vw, 68px); }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 20px; max-width: 1240px; margin: auto; padding: 18px clamp(24px, 5vw, 68px); }
     .brand { display: inline-flex; align-items: center; gap: 13px; font-weight: 800; letter-spacing: .08em; }
     .brand-mark { display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid #a9e8de; border-radius: 50%; box-shadow: 0 0 23px #8de7d23c; }
     .brand-mark::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #a9e8de; }
     .top nav a { display: inline-flex; align-items: center; min-height: 38px; padding: 0 15px; border: 1px solid #d2f4e53d; border-radius: 10px; color: #c9dfdb; font-size: 13px; transition: background .2s, border-color .2s; }
     .top nav a:hover { background: #c6f1df17; border-color: #b7e9df9c; }
-    main { max-width: 1240px; margin: auto; padding: clamp(70px, 12vh, 150px) clamp(24px, 5vw, 68px) 100px; }
+    main { max-width: 1240px; margin: auto; padding: clamp(24px, 4vh, 42px) clamp(24px, 5vw, 68px) 80px; }
     .eyebrow { display: flex; align-items: center; gap: 12px; color: #a5d9d2; font-size: 11px; font-weight: 800; letter-spacing: .24em; }
     .eyebrow::before { content: ""; width: 24px; height: 1px; background: #a5d9d2; }
-    h1 { max-width: 820px; margin: 24px 0 18px; font-size: clamp(44px, 7vw, 84px); line-height: 1.08; letter-spacing: -.035em; }
+    h1 { margin: 12px 0 10px; font-size: clamp(34px, 4.2vw, 56px); line-height: 1.18; letter-spacing: -.025em; }
     h1 em { color: #afece1; font-style: normal; }
-    .intro { max-width: 640px; margin: 0; color: #afc5c6; font-size: clamp(14px, 1.4vw, 17px); line-height: 1.8; }
-    .section-title { margin: clamp(70px, 11vh, 130px) 0 20px; color: #bad2d1; font-size: 12px; font-weight: 800; letter-spacing: .2em; }
-    .feature { position: relative; display: flex; align-items: center; gap: clamp(18px, 4vw, 55px); width: 100%; min-height: 240px; overflow: hidden; padding: clamp(26px, 4vw, 48px); border: 1px solid #d4fff143; border-radius: 22px; background: linear-gradient(105deg, #173638df 0%, #142d32e6 48%, #102432bf 100%); box-shadow: 0 25px 65px #0006, inset 0 1px #fff2; transition: transform .25s, border-color .25s, box-shadow .25s; }
+    .intro { max-width: 760px; margin: 0; color: #afc5c6; font-size: clamp(14px, 1.2vw, 16px); line-height: 1.6; }
+    .section-title { margin: 28px 0 12px; color: #bad2d1; font-size: 12px; font-weight: 800; letter-spacing: .2em; }
+    .features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .feature { position: relative; display: flex; align-items: center; gap: 22px; width: 100%; min-height: 180px; overflow: hidden; padding: 22px; border: 1px solid #d4fff143; border-radius: 20px; background: linear-gradient(105deg, #173638df 0%, #142d32e6 48%, #102432bf 100%); box-shadow: 0 20px 50px #0006, inset 0 1px #fff2; transition: transform .25s, border-color .25s, box-shadow .25s; }
     .feature::after { content: ""; position: absolute; right: -50px; top: -130px; width: 430px; height: 430px; border-radius: 50%; background: radial-gradient(circle, #a4eee52b 0%, transparent 66%); pointer-events: none; }
     .feature:hover { transform: translateY(-4px); border-color: #b9f3e3a3; box-shadow: 0 32px 75px #0008, inset 0 1px #fff3; }
-    .feature-icon { display: grid; place-items: center; flex: 0 0 clamp(80px, 13vw, 145px); width: clamp(80px, 13vw, 145px); aspect-ratio: 1; border: 1px solid #b7f3e878; border-radius: 24px; background: radial-gradient(circle at 38% 25%, #a7ece261, #24545c 57%, #142b38); box-shadow: 0 15px 45px #0005; color: #f2fff9; font-size: clamp(38px, 7vw, 72px); }
+    .feature-icon { display: grid; place-items: center; flex: 0 0 72px; width: 72px; aspect-ratio: 1; border: 1px solid #b7f3e878; border-radius: 18px; background: radial-gradient(circle at 38% 25%, #a7ece261, #24545c 57%, #142b38); box-shadow: 0 15px 45px #0005; color: #f2fff9; font-size: 38px; }
     .feature-body { position: relative; z-index: 1; min-width: 0; }
     .feature-kicker { color: #92d3cf; font-size: 11px; font-weight: 800; letter-spacing: .2em; }
-    .feature h2 { margin: 13px 0 9px; font-size: clamp(28px, 3.5vw, 42px); letter-spacing: -.04em; }
+    .feature h2 { margin: 7px 0 5px; font-size: clamp(26px, 2.6vw, 34px); letter-spacing: -.025em; }
     .feature p { margin: 0; color: #b0cbca; font-size: 14px; line-height: 1.7; }
-    .feature-action { display: inline-block; margin-top: 24px; color: #d8fff3; font-size: 13px; font-weight: 750; }
+    .feature-action { display: inline-block; margin-top: 12px; color: #d8fff3; font-size: 13px; font-weight: 750; }
+    .classic .section-title { margin-top: 38px; }
+    .classic h2 { margin: 0 0 8px; font-size: clamp(26px, 3vw, 38px); letter-spacing: -.025em; }
+    .classic > p { margin: 0 0 24px; color: #afc5c6; font-size: 14px; line-height: 1.7; }
+    .mirrors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .mirror {
+      display: flex; flex-direction: column; min-height: 180px; padding: 22px;
+      border: 1px solid #d4fff143; border-radius: 18px;
+      background: linear-gradient(145deg, #1c3036df, #10202acc);
+      box-shadow: 0 16px 38px #0004, inset 0 1px #fff2;
+      transition: transform .2s, border-color .2s, background-color .2s;
+    }
+    .mirror:hover { transform: translateY(-3px); border-color: #b9f3e3a3; background-color: #1b3b3c; }
+    .mirror-kicker { color: #92d3cf; font-size: 11px; font-weight: 800; letter-spacing: .15em; }
+    .mirror strong { margin-top: 10px; font-size: 20px; font-weight: 700; }
+    .mirror-url { margin-top: 8px; color: #c7dedb; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+    .mirror-action { margin-top: auto; padding-top: 20px; color: #d8fff3; font-size: 13px; font-weight: 750; }
     .more { margin: 22px 2px 0; color: #829fa4; font-size: 12px; }
+    @media (max-width: 850px) { .features { grid-template-columns: 1fr; } .feature { min-height: 140px; } .mirrors { grid-template-columns: 1fr; } .mirror { min-height: 0; } }
     @media (max-width: 650px) {
       .top { padding-top: 19px; }
       .top nav a { min-height: 44px; }
-      main { padding-top: 50px; }
-      .section-title { margin: 44px 0 16px; }
-      .feature { align-items: flex-start; flex-direction: column; min-height: 0; }
-      .feature-icon { flex-basis: auto; width: 74px; height: 74px; border-radius: 18px; font-size: 38px; }
+      main { padding-top: 24px; }
+      .section-title { margin: 24px 0 12px; }
+      .feature { min-height: 120px; padding: 16px; gap: 16px; }
+      .feature-icon { flex-basis: 56px; width: 56px; border-radius: 14px; font-size: 30px; }
+      .feature p { font-size: 12px; }
+      .feature-action { margin-top: 6px; }
+      .classic .section-title { margin-top: 30px; }
     }
     @media (max-width: 360px) {
       .top { gap: 8px; padding-inline: 18px; }
       .brand { gap: 8px; font-size: 13px; white-space: nowrap; }
       .top nav a { padding-inline: 10px; font-size: 12px; }
-      main { padding: 42px 18px 80px; }
-      h1 { font-size: 38px; }
-      .feature { padding: 22px; }
-      .feature-icon { width: 64px; height: 64px; font-size: 34px; }
+      main { padding: 22px 18px 70px; }
+      h1 { font-size: 32px; }
+      .feature { gap: 12px; padding: 14px; }
+      .feature-icon { flex-basis: 48px; width: 48px; font-size: 26px; }
+      .feature-kicker { letter-spacing: .08em; }
     }
   </style>
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="../" aria-label="返回恋爱课程攻略书"><span class="brand-mark" aria-hidden="true"></span><span>LiL · 功能站</span></a>
-    <nav aria-label="站点导航"><a href="../">返回攻略书</a></nav>
+    <a class="brand" href="./" aria-label="功能站首页"><span class="brand-mark" aria-hidden="true"></span><span>LiL · 功能站</span></a>
+    <nav aria-label="站点导航"><a href="#classic">原版攻略入口</a></nav>
   </header>
   <main>
     <div class="eyebrow">LESSONS IN LOVE · TOOLS</div>
-    <h1>在攻略之外，<br><em>继续沉浸。</em></h1>
-    <p class="intro">这里收纳独立的功能页面。先从音乐室开始，在熟悉的旋律与画面中聆听；以后新增的功能也会从这里进入。</p>
-    <div class="section-title">当前可用</div>
-    <a class="feature" href="music/">
-      <span class="feature-icon" aria-hidden="true">♫</span>
-      <span class="feature-body"><span class="feature-kicker">AURA MUSIC PLAYER</span><h2>音乐室</h2><p>198 首游戏音频 · 播放列表 · 沉浸聆听</p><span class="feature-action">进入音乐室 →</span></span>
-    </a>
+    <h1>你的<em>攻略空间。</em></h1>
+    <p class="intro">聆听游戏音乐，进入游戏模式，或打开熟悉的经典版攻略。</p>
+    <div class="section-title">探索模式</div>
+    <div class="features">
+      <a class="feature" href="music/">
+        <span class="feature-icon" aria-hidden="true">♫</span>
+        <span class="feature-body"><span class="feature-kicker">AURA MUSIC PLAYER</span><h2>音乐室</h2><p>198 首游戏音频 · 播放列表 · 沉浸聆听</p><span class="feature-action">进入音乐室 →</span></span>
+      </a>
+      <a class="feature" href="../game-mode.html#home">
+        <span class="feature-icon" aria-hidden="true">▣</span>
+        <span class="feature-body"><span class="feature-kicker">LESSONS IN LOVE · GUIDE</span><h2>游戏模式</h2><p>使用游戏风格的菜单，浏览事件与角色攻略。</p><span class="feature-action">进入游戏模式 →</span></span>
+      </a>
+    </div>
+    <section class="classic" id="classic" aria-labelledby="classic-title">
+      <div class="section-title">CLASSIC WALKTHROUGH</div>
+      <h2 id="classic-title">原版攻略 · 三个镜像</h2>
+      <p>选择一个入口，打开熟悉的经典版攻略书。</p>
+      <div class="mirrors">
+        <a class="mirror" href="https://lilwalkthrough.65895349.xyz" target="_blank" rel="noopener noreferrer">
+          <span class="mirror-kicker">MIRROR 01 · 独立域名</span>
+          <strong>原版攻略</strong>
+          <span class="mirror-url">https://lilwalkthrough.65895349.xyz</span>
+          <span class="mirror-action">打开攻略 ↗</span>
+        </a>
+        <a class="mirror" href="https://lilchineseproject.github.io" target="_blank" rel="noopener noreferrer">
+          <span class="mirror-kicker">MIRROR 02 · GitHub Pages</span>
+          <strong>原版攻略</strong>
+          <span class="mirror-url">https://lilchineseproject.github.io</span>
+          <span class="mirror-action">打开攻略 ↗</span>
+        </a>
+        <a class="mirror" href="https://walkthrough.lilchineseproject.workers.dev" target="_blank" rel="noopener noreferrer">
+          <span class="mirror-kicker">MIRROR 03 · Workers</span>
+          <strong>原版攻略</strong>
+          <span class="mirror-url">https://walkthrough.lilchineseproject.workers.dev</span>
+          <span class="mirror-action">打开攻略 ↗</span>
+        </a>
+      </div>
+    </section>
     <p class="more">新的功能区会在这里陆续加入。</p>
   </main>
 </body>

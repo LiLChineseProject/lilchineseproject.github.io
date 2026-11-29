@@ -1,0 +1,91 @@
+.game-phone-messages { width: 100%; min-height: 100%; padding: 1.2cqw 1.8cqw 2cqw; }
+.game-phone-message-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 2.4cqw 4.2cqw;
+}
+.game-phone-message-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 400 / 612;
+  min-width: 0;
+  overflow: hidden;
+  border: .26cqw solid #f5dc20;
+  background:
+    radial-gradient(circle at 50% 32%, rgba(255,255,255,.26), transparent 42%),
+    linear-gradient(142deg, #793252, #4b243f 46%, #181c37);
+  color: #fff;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.game-phone-message-card:nth-child(3n + 2) { background: radial-gradient(circle at 50% 32%, rgba(255,255,255,.25), transparent 42%), linear-gradient(145deg, #6c5381, #294169 52%, #18222e); }
+.game-phone-message-card:nth-child(3n + 3) { background: radial-gradient(circle at 50% 32%, rgba(255,255,255,.26), transparent 42%), linear-gradient(145deg, #8f555d, #533d65 52%, #1f2746); }
+.game-phone-message-card--art { border: 0; background: #050505; }
+.game-phone-card-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+.game-phone-card-art-hover { opacity: 0; transition: opacity .16s ease; }
+.game-phone-message-card--art:is(:hover, :focus-visible) .game-phone-card-art-hover { opacity: 1; }
+.game-phone-card-mark { font-family: "LIL Profile", sans-serif; font-size: clamp(56px, 9cqw, 160px); line-height: 1; opacity: .35; transform: rotate(-12deg); }
+.game-phone-card-number {
+  position: absolute;
+  top: .65cqw;
+  right: .65cqw;
+  display: grid;
+  place-items: center;
+  min-width: 2.35cqw;
+  height: 2.35cqw;
+  padding: .2cqw;
+  border: 2px solid #e9e9e9;
+  border-radius: .35cqw;
+  background: #202020;
+  color: #fff;
+  font-size: 1.45cqw;
+}
+.game-phone-card-caption {
+  position: absolute;
+  right: 0;
+  bottom: 19%;
+  left: 0;
+  padding: .45cqw .7cqw;
+  background: rgba(0,0,0,.65);
+  color: #fff;
+  font-family: "LIL Game Chinese", sans-serif;
+  font-size: 1.25cqw;
+  text-align: center;
+}
+.game-phone-card-method {
+  position: absolute;
+  bottom: 8%;
+  color: #fff;
+  font-size: 1.15cqw;
+  opacity: .84;
+}
+.game-phone-message-card:hover,
+.game-phone-message-card:focus-visible { border-color: #fff183; filter: brightness(1.12); }
+.game-phone-message-card--art:is(:hover, :focus-visible) { filter: none; }
+.game-phone-message-card:focus-visible { outline: 2px solid #cc0066; outline-offset: 2px; }
+.game-phone-method {
+  max-width: 45em;
+  margin: 3.5cqw auto 0;
+  padding: 2cqw 2.4cqw;
+  border-left: .26cqw solid #cc0066;
+  background: rgba(255,255,255,.76);
+  color: #222;
+  font-family: "LIL Game Chinese", sans-serif;
+}
+.game-phone-method-kicker { color: #7b5368; font-size: .88em; }
+.game-phone-method h2 { margin: .45em 0 1.2em; color: #cc0066; font-size: 1.8em; font-weight: 400; }
+.game-phone-method p { margin: 0 0 .8em; line-height: 1.65; }
+.game-phone-method p a { color: #b00060; text-underline-offset: .16em; }
+.game-phone-method-hint { color: #666; font-size: .82em; }
+.game-phone-empty { padding: 2cqw; color: #666; }
