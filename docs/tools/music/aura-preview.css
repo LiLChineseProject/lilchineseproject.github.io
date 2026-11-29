@@ -283,10 +283,10 @@ body::after {
 .player-bar {
   height: 86px;
   border-top: 0;
-  background: rgba(9, 23, 31, .78);
-  -webkit-backdrop-filter: blur(19px);
-  backdrop-filter: blur(19px);
-  box-shadow: none;
+  background: linear-gradient(110deg, rgba(15, 36, 44, .54), rgba(8, 24, 33, .44));
+  -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  backdrop-filter: blur(22px) saturate(1.25);
+  box-shadow: inset 0 1px rgba(230, 255, 250, .1), 0 -14px 38px rgba(2, 9, 14, .15);
 }
 .player-cover { width: 50px; height: 50px; border-radius: 9px; }
 .player-cover.has-image {
@@ -304,8 +304,14 @@ body::after {
 #playButton svg { width: 24px; height: 24px; }
 .timeline { color: #a7bdc0; font-size: 11px; }
 .player-tools input { width: 94px; flex-basis: 94px; }
-.mode-toggle.is-active { background: rgba(154, 238, 221, .15); color: #adf5e4; }
+.mode-toggle.is-active { background: transparent; color: #adf5e4; }
 .mode-toggle.is-active::after { background: #aff4e6; }
+.player-bar .transport .mode-toggle.is-active { background: transparent; }
+.player-bar .transport .transport-small:hover,
+.player-bar .transport .transport-main:hover,
+#playButton:hover { background: transparent; box-shadow: none; color: #fff; transform: none; }
+.player-bar .transport .mode-toggle.is-active:hover { color: #1ed760; }
+.player-bar .transport .heart-button.is-active:hover { color: #ffabbc; }
 
 @media (min-width: 701px) {
   .player-bar .transport { gap: clamp(6px, 1.3vw, 18px); }
@@ -320,8 +326,6 @@ body::after {
     box-shadow: none;
     color: #f7fbfa;
   }
-  .player-bar .transport .transport-small:hover,
-  #playButton:hover { background: rgba(255, 255, 255, .13); }
   .player-bar .transport .transport-small svg { width: 21px; height: 21px; }
   .player-bar .transport [data-action="previous"] svg,
   .player-bar .transport [data-action="next"] svg { width: 24px; height: 24px; }
@@ -366,7 +370,13 @@ body::after {
 }
 .focus-header-right .focus-track-action:hover,
 .focus-header-right .focus-control:hover,
-.focus-header-right .focus-back:hover { background: rgba(231, 255, 249, .12); }
+.focus-header-right .focus-back:hover { background: transparent; color: #fff; }
+.focus-header button:hover,
+.focus-controls .focus-control:hover,
+.focus-controls .focus-control-main:hover { background: transparent; box-shadow: none; color: #fff; transform: none; }
+.focus-header-right #focusPlaylistButton.is-active { background: transparent; }
+.focus-header-right .heart-button.is-active:hover { color: #ffaac4; }
+.focus-controls .mode-toggle.is-active:hover { color: #1ed760; }
 .focus-playlist, .now-panel {
   border-color: rgba(224, 255, 249, .18);
   background: linear-gradient(155deg, rgba(15, 36, 44, .56), rgba(8, 24, 33, .46));
@@ -482,8 +492,11 @@ button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
   .player-bar {
     height: calc(var(--mobile-player-height) + env(safe-area-inset-bottom));
     padding: 8px 13px calc(6px + env(safe-area-inset-bottom));
-    background: rgba(9, 24, 32, .89);
+    background: linear-gradient(110deg, rgba(15, 36, 44, .6), rgba(8, 24, 33, .5));
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    backdrop-filter: blur(18px) saturate(1.2);
   }
+  .player-bar .transport .mode-toggle.is-active:hover { color: var(--mint); }
   .player-track-summary .player-cover { width: 48px; height: 48px; flex-basis: 48px; }
   .player-track-meta strong { font-size: 13px; }
   .player-track-meta span { font-size: 12px; }
