@@ -12,6 +12,9 @@
   const artwork = document.getElementById('focusArtwork');
   const mobileCover = document.querySelector('.focus-mobile-cover');
   const backgroundInput = document.getElementById('focusBackgroundInput');
+  const backgroundButton = document.getElementById('focusBackgroundButton');
+  const backgroundMenu = document.getElementById('focusBackgroundMenu');
+  const chooseBackground = document.getElementById('focusBackgroundChoose');
   const resetBackground = document.getElementById('focusBackgroundReset');
   const seek = document.getElementById('focusSeekRange');
   const volume = document.getElementById('focusVolume');
@@ -38,7 +41,8 @@
   let animationFrame = 0;
   let lastFrame = 0;
   let energy = 0;
-  let customBackgroundUrl = null;
+  const customBackgrounds = new Map();
+  let pendingBackgroundTrackId = null;
   let entryFocus = null;
   let mode = 'orbit';
   let lastCleanExit = 0;
@@ -60,6 +64,7 @@
 
   function updateTrack() {
     const track = player.getCurrentTrack();
+    setBackgroundMenuOpen(false, backgroundMenu.contains(document.activeElement));
     document.getElementById('focusTitle').textContent = track.title;
     document.getElementById('focusArtist').textContent = track.artist;
     document.getElementById('focusSource').textContent = track.source +
@@ -106,6 +111,7 @@
     const wasClean = page.classList.contains('is-clean');
     if (enabled) {
       setPlaylistOpen(false, false);
+      setBackgroundMenuOpen(false, false);
     }
     page.classList.toggle('is-clean', enabled);
     if (!enabled && wasClean) lastCleanExit = Date.now();
@@ -126,12 +132,23 @@
     }
   }
 
+  function setBackgroundMenuOpen(open, restoreFocus) {
+    backgroundMenu.hidden = !open;
+    backgroundButton.setAttribute('aria-expanded', String(open));
+    resetBackground.disabled = !customBackgrounds.has(player.getCurrentTrack().id);
+    if (open) {
+      setPlaylistOpen(false, false);
+      (resetBackground.disabled ? chooseBackground : resetBackground).focus({ preventScroll: true });
+    } else if (restoreFocus) backgroundButton.focus({ preventScroll: true });
+  }
+
   function updateTrackBackground() {
-    if (customBackgroundUrl) return;
-    const image = player.getCurrentTrack().background || 'assets/aboxabox42.webp';
+    const track = player.getCurrentTrack();
+    const image = customBackgrounds.get(track.id) || track.background || 'assets/aboxabox42.webp';
     background.style.setProperty('--focus-image', 'url(' + JSON.stringify(image) + ')');
     mobileCover.style.setProperty('--focus-image', 'url(' + JSON.stringify(image) + ')');
     artwork.src = image;
+    resetBackground.disabled = !customBackgrounds.has(track.id);
   }
 
   function updateProgress() {
@@ -354,6 +371,7 @@
     if (page.hidden || page.classList.contains('is-closing')) return;
     setCleanMode(false, false);
     setPlaylistOpen(false, false);
+    setBackgroundMenuOpen(false, false);
     const finishClose = function () {
       if (!page.classList.contains('is-closing')) return;
       page.hidden = true;
@@ -380,25 +398,25 @@
     }
   }
 
-  function applyBackground(file) {
-    if (!file || !file.type.startsWith('image/')) {
+  function applyBackground(file, trackId) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
       liveText.textContent = '请选择图片文件';
       return;
     }
     const url = URL.createObjectURL(file);
     const image = new Image();
     image.onload = function () {
-      if (customBackgroundUrl) URL.revokeObjectURL(customBackgroundUrl);
-      customBackgroundUrl = url;
-      background.style.setProperty('--focus-image', 'url(' + JSON.stringify(url) + ')');
-      mobileCover.style.setProperty('--focus-image', 'url(' + JSON.stringify(url) + ')');
-      artwork.src = url;
-      resetBackground.hidden = false;
+      const previous = customBackgrounds.get(trackId);
+      customBackgrounds.set(trackId, url);
+      if (previous) URL.revokeObjectURL(previous);
+      if (player.getCurrentTrack().id === trackId) updateTrackBackground();
       backgroundInput.value = '';
     };
     image.onerror = function () {
       URL.revokeObjectURL(url);
       liveText.textContent = '图片无法读取';
+      backgroundInput.value = '';
     };
     image.src = url;
   }
@@ -469,15 +487,30 @@
     if (!active && page.classList.contains('is-clean')) setCleanMode(false, true);
     if (!page.hidden) resizeCanvas();
   });
-  document.getElementById('focusBackgroundButton').addEventListener('click', function () {
+  backgroundButton.addEventListener('click', function () {
+    setBackgroundMenuOpen(backgroundMenu.hidden, false);
+  });
+  chooseBackground.addEventListener('click', function () {
+    pendingBackgroundTrackId = player.getCurrentTrack().id;
+    setBackgroundMenuOpen(false, true);
     backgroundInput.click();
   });
-  backgroundInput.addEventListener('change', function () { applyBackground(backgroundInput.files[0]); });
+  backgroundInput.addEventListener('change', function () {
+    applyBackground(backgroundInput.files[0], pendingBackgroundTrackId);
+    pendingBackgroundTrackId = null;
+  });
   resetBackground.addEventListener('click', function () {
-    resetBackground.hidden = true;
-    if (customBackgroundUrl) URL.revokeObjectURL(customBackgroundUrl);
-    customBackgroundUrl = null;
+    const trackId = player.getCurrentTrack().id;
+    const previous = customBackgrounds.get(trackId);
+    customBackgrounds.delete(trackId);
+    if (previous) URL.revokeObjectURL(previous);
     updateTrackBackground();
+    setBackgroundMenuOpen(false, true);
+  });
+  document.addEventListener('pointerdown', function (event) {
+    if (!backgroundMenu.hidden && !event.target.closest('.focus-background-picker')) {
+      setBackgroundMenuOpen(false, false);
+    }
   });
   window.addEventListener('resize', function () { if (!page.hidden) resizeCanvas(); });
   window.addEventListener('aura:trackchange', updateTrack);
@@ -497,6 +530,7 @@
     if (event.key === 'Escape') {
       if (page.classList.contains('is-clean')) { exitCleanMode(true); return; }
       if (Date.now() - lastCleanExit < 400) return;
+      if (!backgroundMenu.hidden) { setBackgroundMenuOpen(false, true); return; }
       if (playlistButton.getAttribute('aria-expanded') === 'true') { setPlaylistOpen(false, true); return; }
       if (document.fullscreenElement !== page) closeFocus();
       return;
@@ -511,7 +545,7 @@
     else closeFocus();
   });
   window.addEventListener('beforeunload', function () {
-    if (customBackgroundUrl) URL.revokeObjectURL(customBackgroundUrl);
+    customBackgrounds.forEach(function (url) { URL.revokeObjectURL(url); });
   });
   updateTrack();
   updatePlayback();

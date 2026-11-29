@@ -9,7 +9,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="home-glass.css">
-  <link rel="stylesheet" href="focus.css?v=mobile-20261129-5">
+  <link rel="stylesheet" href="focus.css?v=mobile-20261129-6">
   <link rel="stylesheet" href="space-layout.css">
   <link rel="stylesheet" href="playlist.css">
   <link rel="stylesheet" href="ui-glass.css?v=mobile-20261129-5">
@@ -18,7 +18,7 @@
   <script src="app.js?v=mobile-20261129-5" defer></script>
   <script src="sample-spectrum.js" defer></script>
   <script src="spectrum.js" defer></script>
-  <script src="focus.js?v=mobile-20261129-5" defer></script>
+  <script src="focus.js?v=mobile-20261129-6" defer></script>
 </head>
 <body>
   <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -127,7 +127,7 @@
 
     <header class="focus-header">
       <button class="focus-back focus-close-button" id="focusClose" aria-label="返回播放器" title="返回播放器"><svg><use href="#i-arrow"/></svg><span>返回播放器</span></button>
-      <div class="focus-header-right"><span class="focus-live"><i></i><span id="focusLiveText">等待播放</span></span><button class="focus-back focus-visualizer-button" id="focusModeToggle" type="button" aria-label="切换为频谱可视化" title="切换为频谱可视化"><svg><use href="#i-spectrum-mode"/></svg></button><button class="focus-back focus-background-button" id="focusBackgroundButton" title="更换背景"><svg><use href="#i-image"/></svg><span>更换背景</span></button><button class="focus-back focus-reset-button" id="focusBackgroundReset" title="恢复默认背景" hidden>恢复默认</button></div>
+      <div class="focus-header-right"><span class="focus-live"><i></i><span id="focusLiveText">等待播放</span></span><button class="focus-back focus-visualizer-button" id="focusModeToggle" type="button" aria-label="切换为频谱可视化" title="切换为频谱可视化"><svg><use href="#i-spectrum-mode"/></svg></button><div class="focus-background-picker"><button class="focus-back focus-background-button" id="focusBackgroundButton" type="button" aria-label="当前歌曲背景选项" aria-expanded="false" aria-controls="focusBackgroundMenu" title="当前歌曲背景选项"><svg><use href="#i-image"/></svg><span>背景</span></button><div class="focus-background-menu" id="focusBackgroundMenu" role="group" aria-label="当前歌曲背景选项" hidden><button id="focusBackgroundReset" type="button" disabled>恢复默认背景</button><button id="focusBackgroundChoose" type="button">自选图片</button><p>仅应用于当前歌曲 · 本次打开有效</p></div></div></div>
     </header>
 
     <div class="focus-track"><div class="focus-track-line"><span></span> NOW PLAYING <span></span></div><div class="focus-mobile-actions"><button class="focus-track-action" id="focusAddQueue" type="button" aria-label="将当前歌曲加入播放队列" title="加入播放队列"><svg><use href="#i-queue-add"/></svg><span>加入队列</span></button><button class="focus-track-action heart-button" data-action="favorite-current" type="button" aria-label="收藏当前歌曲" title="收藏"><svg><use href="#i-heart"/></svg><span>喜欢</span></button></div><span class="focus-queue-status" id="focusQueueStatus" role="status" aria-live="polite"></span><h1 id="focusTitle">10℃ (LOOP)</h1><p id="focusArtist">しゃろう</p><div class="focus-track-source"><span></span><span id="focusSource">内置试听 · MP3</span></div></div>
