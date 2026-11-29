@@ -38,6 +38,10 @@
     } catch (_) {}
     window.AuraSampleAudioBase64 = null;
   }
+  if (!bundledSampleUrl) {
+    audio.src = sample.src;
+    audio.load();
+  }
   const gameTracks = catalog.length ? catalog.map(function (track) {
     return track.id === sample.id ? sample : Object.assign({}, track, { art: 'game', local: false });
   }) : [sample];
