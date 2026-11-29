@@ -19,7 +19,7 @@ body.focus-open { overflow: hidden; }
   position: absolute;
   z-index: 0;
   inset: 0;
-  background-image: var(--focus-image, url('https://lilchineseproject.github.io/lil-music-audio/assets/aboxabox42.webp'));
+  background-image: var(--focus-image, url('https://lilchineseproject.github.io/lil-music-audio/media/backgrounds/images/Events/timetogrow1.webp'));
   background-position: center center;
   background-size: cover;
   filter: none;
@@ -155,16 +155,28 @@ body.focus-open { overflow: hidden; }
 }
 .focus-track-line span { width: 18px; height: 1px; background: #89b6b4; }
 .focus-track h1 {
+  display: block;
   overflow: hidden;
   max-width: 780px;
   margin: 9px auto 3px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
   color: #f6fffb;
   font-size: clamp(29px, 3.3vw, 47px);
   font-weight: 650;
   letter-spacing: -.045em;
+  text-shadow: none;
+  -webkit-text-stroke: 0 transparent;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.focus-track h1::selection { color: inherit; background: transparent; }
 .focus-track p { margin: 0; color: #b2cfcf; font-size: 13px; }
 .focus-track-source {
   display: flex;
@@ -389,7 +401,7 @@ body.focus-open { overflow: hidden; }
     content: "";
     position: absolute;
     inset: -26px;
-    background: var(--focus-image, url('https://lilchineseproject.github.io/lil-music-audio/assets/aboxabox42.webp')) center / cover no-repeat;
+    background: var(--focus-image, url('https://lilchineseproject.github.io/lil-music-audio/media/backgrounds/images/Events/timetogrow1.webp')) center / cover no-repeat;
     filter: blur(24px) brightness(.65);
   }
   .focus-artwork {
@@ -527,7 +539,7 @@ body.focus-open { overflow: hidden; }
   .focus-page.is-open { transform: translate3d(0, 0, 0); }
   .focus-background { background-image: none; background-color: #17242a; }
   .focus-background::before {
-    inset: -36px; background: var(--focus-image, url('https://lilchineseproject.github.io/lil-music-audio/assets/aboxabox42.webp')) center / cover no-repeat;
+    inset: -36px; background: var(--focus-image, url('https://lilchineseproject.github.io/lil-music-audio/media/backgrounds/images/Events/timetogrow1.webp')) center / cover no-repeat;
     filter: blur(30px) brightness(.82) saturate(1.12);
     transform: scale(1.04);
   }
@@ -580,7 +592,7 @@ body.focus-open { overflow: hidden; }
   }
   .focus-mobile-cover::before {
     content: ""; position: absolute; inset: 0;
-    background: var(--focus-image, url('https://lilchineseproject.github.io/lil-music-audio/assets/aboxabox42.webp')) center / contain no-repeat;
+    background: var(--focus-image, url('https://lilchineseproject.github.io/lil-music-audio/media/backgrounds/images/Events/timetogrow1.webp')) center / contain no-repeat;
     filter: blur(24px) brightness(.88);
     transform: scale(1.12);
   }

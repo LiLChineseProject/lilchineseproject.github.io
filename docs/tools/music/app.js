@@ -12,6 +12,7 @@
   const audio = document.getElementById('audio');
   const catalog = Array.isArray(window.AuraGameCatalog) ? window.AuraGameCatalog : [];
   const roomSample = catalog.find(function (track) { return track.id === 'sample-10c'; });
+  const preferredTrack = catalog.find(function (track) { return track.id === 'game:shiningstarvocals.mp3'; });
   const sampleSource = roomSample && /^https:\/\//.test(roomSample.src) ? roomSample.src : 'assets/10c.mp3';
   const sample = Object.assign({
     id: 'sample-10c',
@@ -20,13 +21,14 @@
     duration: 173.9043,
     source: '音乐室',
     src: 'assets/10c.mp3',
-    background: 'https://lilchineseproject.github.io/lil-music-audio/assets/aboxabox42.webp',
+    background: roomSample && (roomSample.roomBackground || roomSample.background),
     category: 'music_room',
     art: 'winter',
     local: false
   }, roomSample || {}, { src: sampleSource, art: 'winter', local: false });
   let bundledSampleUrl = null;
-  if (location.protocol === 'file:' && typeof window.AuraSampleAudioBase64 === 'string') {
+  const startupTrack = preferredTrack || sample;
+  if (startupTrack.id === sample.id && location.protocol === 'file:' && typeof window.AuraSampleAudioBase64 === 'string') {
     try {
       const binary = atob(window.AuraSampleAudioBase64);
       const bytes = new Uint8Array(binary.length);
@@ -39,7 +41,7 @@
     window.AuraSampleAudioBase64 = null;
   }
   if (!bundledSampleUrl) {
-    audio.src = sample.src;
+    audio.src = startupTrack.src;
     audio.load();
   }
   const gameTracks = catalog.length ? catalog.map(function (track) {
@@ -69,10 +71,10 @@
   }
   const state = {
     tracks: gameTracks,
-    queue: [sample.id],
+    queue: [startupTrack.id],
     queuePosition: 0,
     queueSource: '当前歌曲',
-    currentId: sample.id,
+    currentId: startupTrack.id,
     favorites: new Set(storedTrackIds('aura-favorites')),
     view: 'home',
     query: '',
@@ -617,7 +619,7 @@
         category: 'local',
         src: URL.createObjectURL(file),
         file: file,
-        background: 'https://lilchineseproject.github.io/lil-music-audio/assets/aboxabox42.webp',
+        background: 'https://lilchineseproject.github.io/lil-music-audio/media/backgrounds/images/Events/timetogrow1.webp',
         art: 'local',
         local: true
       };

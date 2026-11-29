@@ -84,10 +84,9 @@ def package(player_root: Path, game_root: Path, output: Path, audio_base_url: st
         raise ValueError("Expected one local-only sample-audio.js script tag")
     if asset_base_url:
         index = index.replace('src="sample-spectrum.js"', f'src="{asset_base_url}sample-spectrum.js"')
-        index = index.replace('catalog.js?v=audio-split-20261129-1', 'catalog.js?v=asset-split-20261129-1')
-        index = index.replace('app.js?v=audio-split-20261129-2', 'app.js?v=asset-split-20261129-1')
-        index = index.replace('focus.js?v=mobile-20261129-6', 'focus.js?v=asset-split-20261129-1')
-        for name in ("aboxabox42.webp", "yasuseesinthedark35.webp"):
+        local_room_background = "../LessonsInLove0.50.0-0.50.0-pc/game/images/Events/timetogrow1.webp"
+        index = index.replace(local_room_background, asset_base_url + "media/backgrounds/images/Events/timetogrow1.webp")
+        for name in ("yasuseesinthedark35.webp",):
             index = index.replace(f"assets/{name}", f"{asset_base_url}assets/{name}")
     (output / "index.html").write_text(index, encoding="utf-8")
     for name in RUNTIME_FILES:
@@ -95,7 +94,11 @@ def package(player_root: Path, game_root: Path, output: Path, audio_base_url: st
             continue
         if asset_base_url and name in ("app.js", "focus.js", "focus.css"):
             content = (player_root / name).read_text(encoding="utf-8")
-            for asset in ("aboxabox42.webp", "yasuseesinthedark35.webp"):
+            content = content.replace(
+                "../LessonsInLove0.50.0-0.50.0-pc/game/images/Events/timetogrow1.webp",
+                asset_base_url + "media/backgrounds/images/Events/timetogrow1.webp",
+            )
+            for asset in ("yasuseesinthedark35.webp",):
                 content = content.replace(f"assets/{asset}", f"{asset_base_url}assets/{asset}")
             (output / name).write_text(content, encoding="utf-8")
         else:
@@ -105,7 +108,7 @@ def package(player_root: Path, game_root: Path, output: Path, audio_base_url: st
 
     if asset_base_url:
         copy_file(player_root / "assets/favicon.svg", output / "assets/favicon.svg")
-        for name in ("aboxabox42.webp", "yasuseesinthedark35.webp"):
+        for name in ("yasuseesinthedark35.webp",):
             if not (player_root / "assets" / name).is_file():
                 raise FileNotFoundError(player_root / "assets" / name)
         if not (player_root / "sample-spectrum.js").is_file():
