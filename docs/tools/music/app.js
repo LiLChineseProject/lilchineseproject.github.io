@@ -20,7 +20,7 @@
     duration: 173.9043,
     source: '音乐室',
     src: 'assets/10c.mp3',
-    background: 'assets/aboxabox42.webp',
+    background: 'https://lilchineseproject.github.io/lil-music-audio/assets/aboxabox42.webp',
     category: 'music_room',
     art: 'winter',
     local: false
@@ -617,7 +617,7 @@
         category: 'local',
         src: URL.createObjectURL(file),
         file: file,
-        background: 'assets/aboxabox42.webp',
+        background: 'https://lilchineseproject.github.io/lil-music-audio/assets/aboxabox42.webp',
         art: 'local',
         local: true
       };

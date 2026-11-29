@@ -9,16 +9,16 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="home-glass.css">
-  <link rel="stylesheet" href="focus.css?v=mobile-20261129-6">
+  <link rel="stylesheet" href="focus.css?v=asset-split-20261129-1">
   <link rel="stylesheet" href="space-layout.css">
   <link rel="stylesheet" href="playlist.css">
   <link rel="stylesheet" href="ui-glass.css?v=mobile-20261129-6">
-  <script src="catalog.js?v=audio-split-20261129-1" defer></script>
+  <script src="catalog.js?v=asset-split-20261129-1" defer></script>
   <script src="playlist.js" defer></script>
-  <script src="app.js?v=audio-split-20261129-2" defer></script>
-  <script src="sample-spectrum.js" defer></script>
+  <script src="app.js?v=asset-split-20261129-1" defer></script>
+  <script src="https://lilchineseproject.github.io/lil-music-audio/sample-spectrum.js" defer></script>
   <script src="spectrum.js" defer></script>
-  <script src="focus.js?v=mobile-20261129-6" defer></script>
+  <script src="focus.js?v=asset-split-20261129-1" defer></script>
 </head>
 <body>
   <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -101,7 +101,7 @@
       </section>
 
       <section class="view" id="view-favorites" aria-labelledby="favoritesTitle" hidden>
-        <div class="page-kicker"><span class="kicker-line"></span> MADE FOR YOU</div><div class="page-heading"><div><h1 id="favoritesTitle">我喜欢的<em>音乐。</em></h1><p>为心动的旋律留一个位置。</p></div></div><div class="favorites-banner"><img class="favorites-banner-icon favorites-banner-art" src="assets/yasuseesinthedark35.webp" alt="" decoding="async"><div><span class="section-eyebrow">FAVORITES</span><h2>收藏的声音</h2><p id="favoritesSummary">还没有收藏歌曲</p></div></div>
+        <div class="page-kicker"><span class="kicker-line"></span> MADE FOR YOU</div><div class="page-heading"><div><h1 id="favoritesTitle">我喜欢的<em>音乐。</em></h1><p>为心动的旋律留一个位置。</p></div></div><div class="favorites-banner"><img class="favorites-banner-icon favorites-banner-art" src="https://lilchineseproject.github.io/lil-music-audio/assets/yasuseesinthedark35.webp" alt="" decoding="async"><div><span class="section-eyebrow">FAVORITES</span><h2>收藏的声音</h2><p id="favoritesSummary">还没有收藏歌曲</p></div></div>
         <div class="track-sort-toolbar"><div class="sort-control" data-sort-view="favorites"><button class="sort-trigger" type="button" data-sort-trigger="favorites" aria-expanded="false" aria-controls="favoritesSortMenu" aria-label="我喜欢排序：默认顺序"><svg aria-hidden="true"><use href="#i-sort"/></svg><span class="sort-prefix">排序</span><span class="sort-current">默认顺序</span><svg class="sort-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></button><div class="sort-menu" id="favoritesSortMenu" role="group" aria-label="我喜欢排序方式" hidden></div></div></div>
         <div class="track-list library-tracks" id="favoriteTracks"></div><div class="empty-state" id="favoritesEmpty"><div class="empty-orb"><svg><use href="#i-heart"/></svg></div><h3>还没有喜欢的歌</h3><p>点击歌曲旁的爱心，就会在这里找到它。</p><button class="outline-button" data-view="library">浏览音乐库 <svg><use href="#i-arrow"/></svg></button></div><div class="content-bottom-space"></div>
       </section>
@@ -125,7 +125,7 @@
 
   <section class="focus-page" id="focusPage" aria-label="沉浸聆听" data-mode="orbit" tabindex="-1" hidden>
     <div class="focus-background" id="focusBackground" aria-hidden="true"></div>
-    <div class="focus-mobile-cover" aria-hidden="true"><img class="focus-artwork" id="focusArtwork" src="assets/aboxabox42.webp" alt=""></div>
+    <div class="focus-mobile-cover" aria-hidden="true"><img class="focus-artwork" id="focusArtwork" src="https://lilchineseproject.github.io/lil-music-audio/assets/aboxabox42.webp" alt=""></div>
     <div class="focus-ambient" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="focus-grid" aria-hidden="true"></div>
     <canvas id="focusCanvas" aria-hidden="true"></canvas>

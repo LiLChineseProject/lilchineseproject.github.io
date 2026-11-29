@@ -21,13 +21,16 @@ class PackageMusicPlayerTests(unittest.TestCase):
         self.game.mkdir()
         for name in RUNTIME_FILES:
             (self.player / name).write_text(
-                '<script src="sample-audio.js" defer></script>\n' if name == "index.html" else "",
+                '<script src="sample-audio.js" defer></script>\n<script src="sample-spectrum.js" defer></script>\n' if name == "index.html" else "",
                 encoding="utf-8",
             )
         (self.player / "ui-glass.css").write_text("glass styling", encoding="utf-8")
         (self.player / "assets").mkdir()
         (self.player / "assets/10c.mp3").write_bytes(b"sample audio")
         (self.player / "assets/abox.webp").write_bytes(b"background")
+        (self.player / "assets/aboxabox42.webp").write_bytes(b"sample background")
+        (self.player / "assets/yasuseesinthedark35.webp").write_bytes(b"favorites background")
+        (self.player / "assets/favicon.svg").write_text("<svg/>", encoding="utf-8")
         (self.player / "spectra").mkdir()
         (self.player / "spectra/song.js").write_text("spectrum", encoding="utf-8")
         (self.game / "song.mp3").write_bytes(b"song audio")
@@ -75,6 +78,25 @@ class PackageMusicPlayerTests(unittest.TestCase):
         self.assertTrue((self.output / "media/audio/song.mp3").is_file())
         self.assertTrue((self.output / "media/audio/nib/Dash.wav").is_file())
         self.assertTrue((self.output / "assets/10c.mp3").is_file())
+
+    def test_external_assets_use_urls_without_copying_visuals(self):
+        package(self.player, self.game, self.output, audio_base_url=BASE, asset_base_url=BASE)
+        entries = read_catalog(self.output / "catalog.js")
+        self.assertEqual(entries[0]["background"], BASE + "media/backgrounds/images/scene.webp")
+        self.assertEqual(entries[0]["spectrum"], BASE + "spectra/song.js")
+        self.assertEqual(entries[1]["background"], BASE + "assets/abox.webp")
+        self.assertFalse((self.output / "media/backgrounds").exists())
+        self.assertFalse((self.output / "spectra").exists())
+        self.assertFalse((self.output / "sample-spectrum.js").exists())
+        self.assertTrue((self.output / "assets/favicon.svg").is_file())
+        self.assertIn(BASE + "sample-spectrum.js", (self.output / "index.html").read_text(encoding="utf-8"))
+
+    def test_external_assets_require_local_source_and_https(self):
+        with self.assertRaises(ValueError):
+            package(self.player, self.game, self.output, asset_base_url="http://example.com/")
+        (self.game / "images/scene.webp").unlink()
+        with self.assertRaises(FileNotFoundError):
+            package(self.player, self.game, self.output, asset_base_url=BASE)
 
 
 if __name__ == "__main__":

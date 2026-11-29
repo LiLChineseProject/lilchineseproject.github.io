@@ -146,7 +146,7 @@
 
   function updateTrackBackground() {
     const track = player.getCurrentTrack();
-    const image = customBackgrounds.get(track.id) || track.background || 'assets/aboxabox42.webp';
+    const image = customBackgrounds.get(track.id) || track.background || 'https://lilchineseproject.github.io/lil-music-audio/assets/aboxabox42.webp';
     background.style.setProperty('--focus-image', 'url(' + JSON.stringify(image) + ')');
     mobileCover.style.setProperty('--focus-image', 'url(' + JSON.stringify(image) + ')');
     artwork.src = image;
