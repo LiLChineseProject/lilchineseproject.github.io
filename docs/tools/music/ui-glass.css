@@ -200,3 +200,21 @@
   .sort-menu { animation: none; }
   .sort-trigger .sort-chevron { transition: none; }
 }
+
+/* Touch taps should not leave a keyboard focus ring behind; keyboard focus remains visible. */
+button, a, [role="button"], input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: none) and (pointer: coarse) {
+  button:focus:not(:focus-visible),
+  a:focus:not(:focus-visible),
+  [role="button"]:focus:not(:focus-visible),
+  input:focus:not(:focus-visible),
+  select:focus:not(:focus-visible),
+  textarea:focus:not(:focus-visible) {
+    outline: none;
+  }
+  button:active, a:active, [role="button"]:active {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
