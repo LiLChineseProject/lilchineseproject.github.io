@@ -342,8 +342,44 @@ body.focus-open { overflow: hidden; }
   text-shadow: 0 2px 20px #04151bcc;
 }
 .focus-background-button svg { transform: none; }
-.focus-reset-button { border-color: transparent; background: #0b2225a1; color: #8eb7b5; }
-.focus-back[hidden] { display: none; }
+.focus-background-picker { position: relative; display: flex; align-items: center; }
+.focus-background-menu {
+  position: absolute;
+  z-index: 8;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 206px;
+  padding: 6px;
+  border: 1px solid #c8fff330;
+  border-radius: 14px;
+  background: #10232cdb;
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 18px 36px #020b14a8;
+  animation: focus-background-menu-in .18s ease-out;
+}
+.focus-background-menu[hidden] { display: none; }
+.focus-background-menu button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #e3f5f0;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+}
+.focus-background-menu button:hover:not(:disabled),
+.focus-background-menu button:focus-visible { background: #c7fff11f; }
+.focus-background-menu button:disabled { color: #90aaa9; opacity: .6; cursor: default; }
+.focus-background-menu p { margin: 6px 10px 4px; color: #a8c4c1; font-size: 10px; line-height: 1.5; }
+@keyframes focus-background-menu-in {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 @media (max-width: 900px) {
   .focus-track { left: 3%; width: 54%; }
 }
@@ -373,7 +409,6 @@ body.focus-open { overflow: hidden; }
   .focus-header-right { gap: 8px; }
   .focus-background-button { width: 34px; padding: 0; }
   .focus-background-button span { display: none; }
-  .focus-reset-button { width: auto; padding: 0 5px; font-size: 9px; }
   .focus-track { left: 20px; right: 20px; width: auto; bottom: 190px; }
 }
 @media (max-height: 700px) and (max-width: 700px) {
@@ -521,7 +556,7 @@ body.focus-open { overflow: hidden; }
     gap: 5px;
   }
   .focus-header-right .focus-back { border: 0; background: transparent; box-shadow: none; }
-  .focus-live, .focus-reset-button { display: none; }
+  .focus-live { display: none; }
   .focus-visualizer-button {
     position: fixed; z-index: 4;
     top: calc(14px + env(safe-area-inset-top)); right: 114px;
@@ -638,6 +673,9 @@ body.focus-open { overflow: hidden; }
   .focus-page button:focus-visible { outline: 2px solid #d5fff4; }
   .focus-page.is-clean .focus-track { visibility: hidden; pointer-events: none; }
   .focus-page.is-clean .focus-mobile-cover::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-background-menu { animation: none; }
 }
 @media (max-width: 700px) and (max-height: 640px) {
   .focus-track { bottom: calc(139px + env(safe-area-inset-bottom)); }

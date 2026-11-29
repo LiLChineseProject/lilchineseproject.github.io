@@ -9,16 +9,16 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="home-glass.css">
-  <link rel="stylesheet" href="focus.css?v=mobile-20261129-5">
+  <link rel="stylesheet" href="focus.css?v=mobile-20261129-6">
   <link rel="stylesheet" href="space-layout.css">
   <link rel="stylesheet" href="playlist.css">
-  <link rel="stylesheet" href="ui-glass.css?v=mobile-20261129-5">
+  <link rel="stylesheet" href="ui-glass.css?v=mobile-20261129-6">
   <script src="catalog.js" defer></script>
   <script src="playlist.js" defer></script>
-  <script src="app.js?v=mobile-20261129-5" defer></script>
+  <script src="app.js?v=mobile-20261129-6" defer></script>
   <script src="sample-spectrum.js" defer></script>
   <script src="spectrum.js" defer></script>
-  <script src="focus.js?v=mobile-20261129-5" defer></script>
+  <script src="focus.js?v=mobile-20261129-6" defer></script>
 </head>
 <body>
   <svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -28,6 +28,8 @@
     <symbol id="i-spectrum-mode" viewBox="0 0 24 24"><path d="M4 10v4m4-8v12m4-15v18m4-13v8m4-5v2"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.8a5.5 5.5 0 0 0-7.8 0L12 5.9l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.4a5.5 5.5 0 0 0 0-7.8z"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16m-3-3 3 3 3-3M17 20V4m-3 3 3-3 3 3"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></symbol>
@@ -94,11 +96,14 @@
       <section class="view" id="view-library" aria-labelledby="libraryTitle" hidden>
         <div class="page-kicker"><span class="kicker-line"></span> YOUR COLLECTION</div><div class="page-heading"><div><h1 id="libraryTitle">你的<em>音乐室。</em></h1><p>游戏曲目和本地导入的音乐，都在这里。</p></div></div>
         <div class="library-feature"><div class="library-feature-art" id="libraryFeatureArt" aria-hidden="true">♪</div><div><span class="section-eyebrow">YOUR AUDIO COLLECTION</span><h2 id="libraryCollectionTitle">音乐室</h2><p id="librarySummary">正在读取游戏音乐目录</p></div><button class="round-action" data-action="play-all" aria-label="播放当前列表"><svg><use href="#i-play"/></svg></button></div>
+        <div class="track-sort-toolbar"><div class="sort-control" data-sort-view="library"><button class="sort-trigger" type="button" data-sort-trigger="library" aria-expanded="false" aria-controls="librarySortMenu" aria-label="音乐库排序：默认顺序"><svg aria-hidden="true"><use href="#i-sort"/></svg><span class="sort-prefix">排序</span><span class="sort-current">默认顺序</span><svg class="sort-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></button><div class="sort-menu" id="librarySortMenu" role="group" aria-label="音乐库排序方式" hidden></div></div></div>
         <div class="table-head"><span>歌曲</span><span>时长</span><span></span></div><div class="track-list library-tracks" id="libraryTracks"></div><p class="library-note">游戏曲目直接读取原始 game 目录；本地导入的文件只在本次页面打开期间保留。</p><div class="content-bottom-space"></div>
       </section>
 
       <section class="view" id="view-favorites" aria-labelledby="favoritesTitle" hidden>
-        <div class="page-kicker"><span class="kicker-line"></span> MADE FOR YOU</div><div class="page-heading"><div><h1 id="favoritesTitle">我喜欢的<em>音乐。</em></h1><p>为心动的旋律留一个位置。</p></div></div><div class="favorites-banner"><img class="favorites-banner-icon favorites-banner-art" src="assets/yasuseesinthedark35.webp" alt="" decoding="async"><div><span class="section-eyebrow">FAVORITES</span><h2>收藏的声音</h2><p id="favoritesSummary">还没有收藏歌曲</p></div></div><div class="track-list library-tracks" id="favoriteTracks"></div><div class="empty-state" id="favoritesEmpty"><div class="empty-orb"><svg><use href="#i-heart"/></svg></div><h3>还没有喜欢的歌</h3><p>点击歌曲旁的爱心，就会在这里找到它。</p><button class="outline-button" data-view="library">浏览音乐库 <svg><use href="#i-arrow"/></svg></button></div><div class="content-bottom-space"></div>
+        <div class="page-kicker"><span class="kicker-line"></span> MADE FOR YOU</div><div class="page-heading"><div><h1 id="favoritesTitle">我喜欢的<em>音乐。</em></h1><p>为心动的旋律留一个位置。</p></div></div><div class="favorites-banner"><img class="favorites-banner-icon favorites-banner-art" src="assets/yasuseesinthedark35.webp" alt="" decoding="async"><div><span class="section-eyebrow">FAVORITES</span><h2>收藏的声音</h2><p id="favoritesSummary">还没有收藏歌曲</p></div></div>
+        <div class="track-sort-toolbar"><div class="sort-control" data-sort-view="favorites"><button class="sort-trigger" type="button" data-sort-trigger="favorites" aria-expanded="false" aria-controls="favoritesSortMenu" aria-label="我喜欢排序：默认顺序"><svg aria-hidden="true"><use href="#i-sort"/></svg><span class="sort-prefix">排序</span><span class="sort-current">默认顺序</span><svg class="sort-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></button><div class="sort-menu" id="favoritesSortMenu" role="group" aria-label="我喜欢排序方式" hidden></div></div></div>
+        <div class="track-list library-tracks" id="favoriteTracks"></div><div class="empty-state" id="favoritesEmpty"><div class="empty-orb"><svg><use href="#i-heart"/></svg></div><h3>还没有喜欢的歌</h3><p>点击歌曲旁的爱心，就会在这里找到它。</p><button class="outline-button" data-view="library">浏览音乐库 <svg><use href="#i-arrow"/></svg></button></div><div class="content-bottom-space"></div>
       </section>
 
     </main>
@@ -127,7 +132,7 @@
 
     <header class="focus-header">
       <button class="focus-back focus-close-button" id="focusClose" aria-label="返回播放器" title="返回播放器"><svg><use href="#i-arrow"/></svg><span>返回播放器</span></button>
-      <div class="focus-header-right"><span class="focus-live"><i></i><span id="focusLiveText">等待播放</span></span><button class="focus-back focus-visualizer-button" id="focusModeToggle" type="button" aria-label="切换为频谱可视化" title="切换为频谱可视化"><svg><use href="#i-spectrum-mode"/></svg></button><button class="focus-back focus-background-button" id="focusBackgroundButton" title="更换背景"><svg><use href="#i-image"/></svg><span>更换背景</span></button><button class="focus-back focus-reset-button" id="focusBackgroundReset" title="恢复默认背景" hidden>恢复默认</button></div>
+      <div class="focus-header-right"><span class="focus-live"><i></i><span id="focusLiveText">等待播放</span></span><button class="focus-back focus-visualizer-button" id="focusModeToggle" type="button" aria-label="切换为频谱可视化" title="切换为频谱可视化"><svg><use href="#i-spectrum-mode"/></svg></button><div class="focus-background-picker"><button class="focus-back focus-background-button" id="focusBackgroundButton" type="button" aria-label="当前歌曲背景选项" aria-expanded="false" aria-controls="focusBackgroundMenu" title="当前歌曲背景选项"><svg><use href="#i-image"/></svg><span>背景</span></button><div class="focus-background-menu" id="focusBackgroundMenu" role="group" aria-label="当前歌曲背景选项" hidden><button id="focusBackgroundReset" type="button" disabled>恢复默认背景</button><button id="focusBackgroundChoose" type="button">自选图片</button><p>仅应用于当前歌曲 · 本次打开有效</p></div></div></div>
     </header>
 
     <div class="focus-track"><div class="focus-track-line"><span></span> NOW PLAYING <span></span></div><div class="focus-mobile-actions"><button class="focus-track-action" id="focusAddQueue" type="button" aria-label="将当前歌曲加入播放队列" title="加入播放队列"><svg><use href="#i-queue-add"/></svg><span>加入队列</span></button><button class="focus-track-action heart-button" data-action="favorite-current" type="button" aria-label="收藏当前歌曲" title="收藏"><svg><use href="#i-heart"/></svg><span>喜欢</span></button></div><span class="focus-queue-status" id="focusQueueStatus" role="status" aria-live="polite"></span><h1 id="focusTitle">10℃ (LOOP)</h1><p id="focusArtist">しゃろう</p><div class="focus-track-source"><span></span><span id="focusSource">内置试听 · MP3</span></div></div>
