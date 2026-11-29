@@ -87,7 +87,6 @@ def package(player_root: Path, game_root: Path, output: Path, audio_base_url: st
         index = index.replace('catalog.js?v=audio-split-20261129-1', 'catalog.js?v=asset-split-20261129-1')
         index = index.replace('app.js?v=audio-split-20261129-2', 'app.js?v=asset-split-20261129-1')
         index = index.replace('focus.js?v=mobile-20261129-6', 'focus.js?v=asset-split-20261129-1')
-        index = index.replace('focus.css?v=mobile-20261129-6', 'focus.css?v=asset-split-20261129-1')
         for name in ("aboxabox42.webp", "yasuseesinthedark35.webp"):
             index = index.replace(f"assets/{name}", f"{asset_base_url}assets/{name}")
     (output / "index.html").write_text(index, encoding="utf-8")
