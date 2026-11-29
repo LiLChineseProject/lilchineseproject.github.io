@@ -13,9 +13,9 @@
   <link rel="stylesheet" href="space-layout.css">
   <link rel="stylesheet" href="playlist.css">
   <link rel="stylesheet" href="ui-glass.css?v=mobile-20261129-6">
-  <script src="catalog.js" defer></script>
+  <script src="catalog.js?v=audio-split-20261129-1" defer></script>
   <script src="playlist.js" defer></script>
-  <script src="app.js?v=mobile-20261129-6" defer></script>
+  <script src="app.js?v=audio-split-20261129-2" defer></script>
   <script src="sample-spectrum.js" defer></script>
   <script src="spectrum.js" defer></script>
   <script src="focus.js?v=mobile-20261129-6" defer></script>
@@ -97,7 +97,7 @@
         <div class="page-kicker"><span class="kicker-line"></span> YOUR COLLECTION</div><div class="page-heading"><div><h1 id="libraryTitle">你的<em>音乐室。</em></h1><p>游戏曲目和本地导入的音乐，都在这里。</p></div></div>
         <div class="library-feature"><div class="library-feature-art" id="libraryFeatureArt" aria-hidden="true">♪</div><div><span class="section-eyebrow">YOUR AUDIO COLLECTION</span><h2 id="libraryCollectionTitle">音乐室</h2><p id="librarySummary">正在读取游戏音乐目录</p></div><button class="round-action" data-action="play-all" aria-label="播放当前列表"><svg><use href="#i-play"/></svg></button></div>
         <div class="track-sort-toolbar"><div class="sort-control" data-sort-view="library"><button class="sort-trigger" type="button" data-sort-trigger="library" aria-expanded="false" aria-controls="librarySortMenu" aria-label="音乐库排序：默认顺序"><svg aria-hidden="true"><use href="#i-sort"/></svg><span class="sort-prefix">排序</span><span class="sort-current">默认顺序</span><svg class="sort-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></button><div class="sort-menu" id="librarySortMenu" role="group" aria-label="音乐库排序方式" hidden></div></div></div>
-        <div class="table-head"><span>歌曲</span><span>时长</span><span></span></div><div class="track-list library-tracks" id="libraryTracks"></div><p class="library-note">游戏曲目直接读取原始 game 目录；本地导入的文件只在本次页面打开期间保留。</p><div class="content-bottom-space"></div>
+        <div class="table-head"><span>歌曲</span><span>时长</span><span></span></div><div class="track-list library-tracks" id="libraryTracks"></div><p class="library-note">音乐室曲目按原始音质播放；本地导入的文件只在本次页面打开期间保留。</p><div class="content-bottom-space"></div>
       </section>
 
       <section class="view" id="view-favorites" aria-labelledby="favoritesTitle" hidden>
@@ -153,6 +153,6 @@
 
   <div class="modal-backdrop" id="importModal" hidden><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="importTitle"><button class="modal-close icon-button" data-action="close-import" aria-label="关闭导入窗口"><svg><use href="#i-close"/></svg></button><span class="modal-kicker">ADD TO YOUR SPACE</span><h2 id="importTitle">把喜欢的音乐，带进来。</h2><p class="modal-intro">选择本地文件后即可尝试播放。文件不会上传到服务器。</p><div class="import-pane" id="localImportPane"><div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="选择或拖入音频文件"><div class="drop-icon"><svg><use href="#i-upload"/></svg></div><strong>拖入音频文件，或点击选择</strong><span>一次可添加多首 · 支持当前浏览器能解码的格式</span><button class="choose-button" id="chooseFilesButton" type="button">选择文件</button></div><input id="fileInput" type="file" accept="audio/*,.mp3,.wav,.flac,.ogg,.opus,.m4a,.aac,.aiff,.ape" multiple hidden><p class="import-hint"><svg><use href="#i-check"/></svg> 本地文件仅用于当前浏览器会话，不会被上传。</p></div></div></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <audio id="audio" preload="metadata" src="assets/10c.mp3"></audio>
+  <audio id="audio" preload="metadata"></audio>
 </body>
 </html>
