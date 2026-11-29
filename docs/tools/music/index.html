@@ -13,9 +13,9 @@
   <link rel="stylesheet" href="space-layout.css">
   <link rel="stylesheet" href="playlist.css">
   <link rel="stylesheet" href="ui-glass.css?v=mobile-20261129-6">
-  <script src="catalog.js" defer></script>
+  <script src="catalog.js?v=audio-split-20261129-1" defer></script>
   <script src="playlist.js" defer></script>
-  <script src="app.js?v=mobile-20261129-6" defer></script>
+  <script src="app.js?v=audio-split-20261129-1" defer></script>
   <script src="sample-spectrum.js" defer></script>
   <script src="spectrum.js" defer></script>
   <script src="focus.js?v=mobile-20261129-6" defer></script>
@@ -153,6 +153,6 @@
 
   <div class="modal-backdrop" id="importModal" hidden><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="importTitle"><button class="modal-close icon-button" data-action="close-import" aria-label="关闭导入窗口"><svg><use href="#i-close"/></svg></button><span class="modal-kicker">ADD TO YOUR SPACE</span><h2 id="importTitle">把喜欢的音乐，带进来。</h2><p class="modal-intro">选择本地文件后即可尝试播放。文件不会上传到服务器。</p><div class="import-pane" id="localImportPane"><div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="选择或拖入音频文件"><div class="drop-icon"><svg><use href="#i-upload"/></svg></div><strong>拖入音频文件，或点击选择</strong><span>一次可添加多首 · 支持当前浏览器能解码的格式</span><button class="choose-button" id="chooseFilesButton" type="button">选择文件</button></div><input id="fileInput" type="file" accept="audio/*,.mp3,.wav,.flac,.ogg,.opus,.m4a,.aac,.aiff,.ape" multiple hidden><p class="import-hint"><svg><use href="#i-check"/></svg> 本地文件仅用于当前浏览器会话，不会被上传。</p></div></div></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <audio id="audio" preload="metadata" src="assets/10c.mp3"></audio>
+  <audio id="audio" preload="metadata"></audio>
 </body>
 </html>

@@ -12,6 +12,7 @@
   const audio = document.getElementById('audio');
   const catalog = Array.isArray(window.AuraGameCatalog) ? window.AuraGameCatalog : [];
   const roomSample = catalog.find(function (track) { return track.id === 'sample-10c'; });
+  const sampleSource = roomSample && /^https:\/\//.test(roomSample.src) ? roomSample.src : 'assets/10c.mp3';
   const sample = Object.assign({
     id: 'sample-10c',
     title: '10℃',
@@ -23,7 +24,7 @@
     category: 'music_room',
     art: 'winter',
     local: false
-  }, roomSample || {}, { src: 'assets/10c.mp3', art: 'winter', local: false });
+  }, roomSample || {}, { src: sampleSource, art: 'winter', local: false });
   let bundledSampleUrl = null;
   if (location.protocol === 'file:' && typeof window.AuraSampleAudioBase64 === 'string') {
     try {
