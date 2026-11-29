@@ -52,11 +52,18 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: ./docs
+          name: github-pages-${{ github.run_attempt }}
+
+      # Large uploads can be finalized before their metadata is visible to Pages.
+      - name: Wait for artifact metadata
+        run: sleep 20
 
       # 4. Deploy to GitHub Pages
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
   # Job 2: Sync to remote server
   sync_remote:
