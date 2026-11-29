@@ -1248,6 +1248,7 @@ body.spoiler-only .topbar{display:none!important}
 body.fb-on{overflow:hidden}
 
 </style>
+<link rel="stylesheet" href="guide-ui.css?v=2">
 </head>
 <body>
 <div class="topbar">
@@ -1347,6 +1348,11 @@ body.fb-on{overflow:hidden}
   </div>
   <nav class="sb-scroll" id="sbScroll"></nav>
   <div class="sb-foot">
+    <div class="sb-extras">
+      <a href="#howto">使用指南</a>
+      <a href="finder.html">防剧透事件查询</a>
+      <a href="https://lilchineseproject.github.io/tools/" target="_blank" rel="noopener noreferrer">功能站</a>
+    </div>
     <button class="sb-fb" id="fbOpen" type="button">
       <span class="sb-fb-t">反馈建议</span>
     </button>
@@ -61996,7 +62002,7 @@ function buildNav(){
   }).join("")));
   g.push(navGroup("special","快乐事件攻略",navItem("happy","快乐事件",{cnt:`${DATA.happy.length} 个`})));
   const chars = DATA.routes.slice().sort((a,b)=>a.name.localeCompare(b.name));
-  g.push(navGroup("chars","个人线攻略",`<div class="char-grid">${chars.map(r=>{
+  g.push(navGroup("chars","个人线攻略",navItem("routes","个人线总览",{cnt:`${chars.length} 位`}) + `<div class="char-grid">${chars.map(r=>{
     const ci = charInfo(r.name);
     return navItem("route-"+r.name, r.name, {ava:ci.avatar});
   }).join("")}</div>`));
@@ -62007,8 +62013,27 @@ function buildNav(){
    视图渲染
    ============================================================ */
 function renderGuide(){
-  return `<div class="page-title">恋爱课程攻略</div>
-  <div class="page-sub">本攻略已更新至游戏 <b class="hl">0.61</b> 版本，完整收录主线、快乐事件与 35 位角色的个人线，共计 <b class="hl">1364 个事件</b>；事件数据源自攻略书与游戏脚本的整理提取，由 <b>摸鱼侠</b>、<b>摸力侠</b> 以及各位热心群友合力倾情制作。对游戏感兴趣的朋友，欢迎加入 QQ 群：<a href="https://qm.qq.com/q/vYpiIZJZzG" target="_blank" rel="noopener"><b class="hl">695987935</b></a>，或者 <a href="https://pd.qq.com/s/1083u7t69" target="_blank" rel="noopener"><b class="hl">QQ频道</b></a>；B 站关注 <a href="https://www.bilibili.com/read/readlist/rl830538" target="_blank" rel="noopener"><b class="hl">啦啦啦1733</b></a> 喵</div>
+  const total = DATA.story.length + DATA.happy.length + DATA.routes.reduce((n,r)=>n+r.events.length,0);
+  return `<section class="guide-hero" aria-labelledby="guideHeading">
+    ${IMG.group?`<img class="guide-hero-art" src="${IMG.group}" alt="" aria-hidden="true">`:""}
+    <div class="guide-hero-main">
+      <div class="guide-wordmark">Lessons in Love</div>
+      <div class="guide-eyebrow">WALKTHROUGH · 0.61</div>
+      <h1 id="guideHeading">恋爱课程<br><span>全事件攻略</span></h1>
+      <p>从主线推进到个人故事，按剧情顺序找到事件的触发条件与下一步。</p>
+      <div class="guide-hero-actions"><a href="#ch1">从第一章开始 <span aria-hidden="true">→</span></a><a href="finder.html">查询单个事件 <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="guide-hero-stats"><span><b>${total}</b>事件</span><span><b>${DATA.routes.length}</b>角色路线</span><span><b>4</b>主线章节</span></div>
+  </section>
+  <nav class="guide-shortcuts" aria-label="常用攻略入口">
+    <a class="guide-shortcut guide-shortcut--art" href="#ch1"><span class="guide-art" aria-hidden="true"><img src="assets/guide-menu/mainview1.png" alt="" width="1300" height="250" decoding="async"><img class="guide-art-hover" src="assets/guide-menu/mainview2.png" alt="" width="1300" height="250" decoding="async"></span><span class="guide-shortcut-copy"><strong>主线攻略</strong><small>从第一章按顺序阅读</small></span><span class="guide-shortcut-arrow" aria-hidden="true">↗</span></a>
+    <a class="guide-shortcut guide-shortcut--art" href="#routes"><span class="guide-art" aria-hidden="true"><img src="assets/guide-menu/charaview1.png" alt="" width="1300" height="250" decoding="async"><img class="guide-art-hover" src="assets/guide-menu/charaview2.png" alt="" width="1300" height="250" decoding="async"></span><span class="guide-shortcut-copy"><strong>角色路线</strong><small>查看 35 位角色的个人线</small></span><span class="guide-shortcut-arrow" aria-hidden="true">↗</span></a>
+    <a class="guide-shortcut guide-shortcut--art" href="#happy"><span class="guide-art" aria-hidden="true"><img src="assets/guide-menu/happyview1.png" alt="" width="1300" height="250" decoding="async"><img class="guide-art-hover" src="assets/guide-menu/happyview2.png" alt="" width="1300" height="250" decoding="async"></span><span class="guide-shortcut-copy"><strong>快乐事件</strong><small>隐藏剧情与错过时限</small></span><span class="guide-shortcut-arrow" aria-hidden="true">↗</span></a>
+    <a class="guide-shortcut guide-shortcut--utility" href="#daily"><span class="guide-shortcut-top">04 / DAILY</span><span><strong>日常提升</strong><small>好感与欲望获取方式</small></span><span class="guide-shortcut-arrow" aria-hidden="true">↗</span></a>
+    <a class="guide-shortcut guide-shortcut--utility" href="finder.html"><span class="guide-shortcut-top">05 / FINDER</span><span><strong>事件查询</strong><small>只查看当前需要的事件</small></span><span class="guide-shortcut-arrow" aria-hidden="true">↗</span></a>
+    <a class="guide-shortcut guide-shortcut--utility" href="#rescue"><span class="guide-shortcut-top">06 / RESCUE</span><span><strong>错过补救</strong><small>查询可补救事件与代码</small></span><span class="guide-shortcut-arrow" aria-hidden="true">↗</span></a>
+  </nav>
+  <div class="guide-intro-note">本攻略已更新至游戏 <b class="hl">0.61</b> 版本，完整收录主线、快乐事件与 35 位角色的个人线，共计 <b class="hl">1364 个事件</b>；事件数据源自攻略书与游戏脚本的整理提取，由 <b>摸鱼侠</b>、<b>摸力侠</b> 以及各位热心群友合力倾情制作。对游戏感兴趣的朋友，欢迎加入 QQ 群：<a href="https://qm.qq.com/q/vYpiIZJZzG" target="_blank" rel="noopener"><b class="hl">695987935</b></a>，或者 <a href="https://pd.qq.com/s/1083u7t69" target="_blank" rel="noopener"><b class="hl">QQ频道</b></a>；B 站关注 <a href="https://www.bilibili.com/read/readlist/rl830538" target="_blank" rel="noopener"><b class="hl">啦啦啦1733</b></a> 喵</div>
   ${GUIDE_HTML}`;
 }
 
@@ -62030,8 +62055,8 @@ function renderStory(chKey){
     cur.list.push(e);
   });
   const imgs = {"ch1": IMG.misc.ch1_event};
-  return `<div class="page-title">${name}</div>
-  <div class="page-sub">${subs[chKey]}</div>
+  return `<header class="guide-section-head"><img class="guide-section-art" src="assets/guide-menu/mainview1.png" alt="" width="1300" height="250"><h1 class="page-title">${name}</h1>
+  <div class="page-sub">${subs[chKey]}</div></header>
   ${groups.map(g=>`
     <div class="section-tag"><span class="dot"></span><h2>${esc(g.sec)}</h2><span class="line"></span></div>
     ${g.list.map(e=>evCard(e, {img: (e.no==="第一章主线91" && imgs.ch1) ? imgs.ch1 : undefined})).join("")}
@@ -62039,12 +62064,25 @@ function renderStory(chKey){
 }
 
 function renderHappy(){
-  return `<div class="page-title">快乐事件</div>
-  <div class="page-sub">隐藏的特殊事件，共 ${DATA.happy.length} 个。多数有时限或前置条件，错过即无法回头。</div>
+  return `<header class="guide-section-head"><img class="guide-section-art" src="assets/guide-menu/happyview1.png" alt="" width="1300" height="250"><h1 class="page-title">快乐事件</h1>
+  <div class="page-sub">隐藏的特殊事件，共 ${DATA.happy.length} 个。多数有时限或前置条件，错过即无法回头。</div></header>
   <div class="note pink">快乐事件往往与主线重置环环相扣：第 11–14、16、18、20–22 号事件必须在对应重置期间触发，否则永久错过。补救方法见「可错过事件补救」。</div>
   ${DATA.happy.map(e=>evCard(e, {img: e.no==="快乐事件17" ? IMG.misc.happy_event : undefined})).join("")}`;
 }
 
+function renderRoutes(){
+  const chars = DATA.routes.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  return `<header class="guide-section-head"><img class="guide-section-art" src="assets/guide-menu/charaview1.png" alt="" width="1300" height="250"><h1 class="page-title">个人线攻略</h1>
+    <div class="page-sub">选择角色，查看她的事件顺序、触发条件与分支结果。</div></header>
+    <div class="route-index-grid">${chars.map(r=>{
+      const ci = charInfo(r.name);
+      return `<a class="route-index-card" href="#route-${escAttr(r.name)}" style="--accent:${ci.color}">
+        ${ci.avatar?`<img src="${ci.avatar}" alt="" loading="lazy">`:`<span class="route-index-fallback">${esc(r.name[0])}</span>`}
+        <span class="route-index-copy"><strong>${esc(r.name)}</strong><small>${esc(ci.zh||"")}</small><span class="route-index-count">${r.events.length} 个事件</span></span>
+        <span class="route-index-arrow" aria-hidden="true">↗</span>
+      </a>`;
+    }).join("")}</div>`;
+}
 function renderRoute(name){
   const r = DATA.routes.find(x=>x.name.toLowerCase()===String(name).toLowerCase()) || DATA.routes.find(x=>x.name.toUpperCase()===String(name).toUpperCase());
   if(!r) return `<div class="search-empty">未找到角色 ${esc(name)}</div>`;
@@ -62651,7 +62689,7 @@ function currentView(){
   if(h.startsWith("q=")) return {type:"search", q:h.slice(2)};
   if(h.startsWith("finder")) return {type:"finder", q:decodeURIComponent(h.slice(7).replace(/^\//, ""))};
   if(h.startsWith("event/")) return {type:"event", key:decodeURIComponent(h.slice(6))};
-  const known = ["guide","ch1","ch2","ch3","ch4","happy","daily","rescue","contacts","console","easter","gallery","updates","howto"];
+  const known = ["guide","ch1","ch2","ch3","ch4","happy","daily","rescue","contacts","console","easter","gallery","routes","updates","howto"];
   if(known.includes(h)) return {type:h};
   if(h.startsWith("daily/")) return {type:"daily"};
   if(h.startsWith("route-")) return {type:"route", name:h.slice(6)};
@@ -62664,6 +62702,7 @@ function render(){
   if(v.type==="guide") html = renderGuide();
   else if(v.type==="ch1"||v.type==="ch2"||v.type==="ch3"||v.type==="ch4") html = renderStory(v.type);
   else if(v.type==="happy") html = renderHappy();
+  else if(v.type==="routes") html = renderRoutes();
   else if(v.type==="route") html = renderRoute(v.name);
   else if(v.type==="daily") html = renderDaily();
   else if(v.type==="contacts") html = renderContacts();
