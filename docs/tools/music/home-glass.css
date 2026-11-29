@@ -167,8 +167,8 @@ body::after {
   margin: 13px 0 8px;
   color: #f8fffc;
   font-size: clamp(31px, 3.6vw, 52px);
-  line-height: 1.13;
-  letter-spacing: -.055em;
+  line-height: 1.3;
+  letter-spacing: -.01em;
   text-shadow: 0 3px 22px rgba(0, 8, 14, .38);
 }
 

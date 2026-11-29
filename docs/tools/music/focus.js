@@ -7,6 +7,8 @@
   const audio = player.audio;
   const page = document.getElementById('focusPage');
   const canvas = document.getElementById('focusCanvas');
+  const trackInfo = document.querySelector('.focus-track');
+  const trackLabel = document.querySelector('.focus-track-line');
   const painter = canvas.getContext('2d', { alpha: true });
   const background = document.getElementById('focusBackground');
   const artwork = document.getElementById('focusArtwork');
@@ -53,6 +55,8 @@
   let playlistCloseTimer = 0;
   let playlistOpenFrame = 0;
   const mobileScreen = window.matchMedia('(max-width: 700px)');
+  let desktopVisualX = 0;
+  let desktopLabelTop = 0;
 
   function icon(name) {
     return '<svg aria-hidden="true"><use href="#i-' + name + '"/></svg>';
@@ -76,6 +80,7 @@
     updateProgress();
     if (!page.hidden) prepareSpectrum();
     playlistView.refresh();
+    if (!page.hidden) updateVisualizerAnchor();
   }
 
   function setPlaylistOpen(open, restoreFocus) {
@@ -185,6 +190,15 @@
     button.setAttribute('aria-label', audio.muted ? '取消静音' : '静音');
   }
 
+  function updateVisualizerAnchor() {
+    if (mobileScreen.matches || page.hidden) return;
+    const canvasRect = canvas.getBoundingClientRect();
+    const trackRect = trackInfo.getBoundingClientRect();
+    const labelRect = trackLabel.getBoundingClientRect();
+    desktopVisualX = trackRect.left + trackRect.width / 2 - canvasRect.left;
+    desktopLabelTop = labelRect.top - canvasRect.top;
+  }
+
   function resizeCanvas() {
     if (!painter) return;
     const width = canvas.clientWidth;
@@ -193,6 +207,7 @@
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     painter.setTransform(ratio, 0, 0, ratio, 0, 0);
+    updateVisualizerAnchor();
   }
 
   function setMode(nextMode) {
@@ -316,8 +331,15 @@
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     painter.clearRect(0, 0, width, height);
-    const cx = width / 2;
-    const cy = height / 2;
+    const mobile = mobileScreen.matches;
+    const cx = mobile ? width / 2 : desktopVisualX || width * .30 + 150;
+    const maxBarLength = Math.min(88, height * .11);
+    const labelTop = desktopLabelTop || height * .6;
+    const desktopRadius = Math.max(34, Math.min(130, height * .12,
+      (labelTop - 24) / 2 - 26 - maxBarLength));
+    const outerReach = desktopRadius + 26 + maxBarLength;
+    const cy = mobile ? height / 2 : Math.max(outerReach + 10,
+      labelTop - outerReach - Math.min(130, height * .1));
     const playing = !audio.paused && !audio.ended;
     if (playing && spectrumReady && spectrum.readBands(player.getCurrentTrack(), audio.currentTime, targetBands)) {
       let sum = 0;
@@ -332,8 +354,8 @@
       energy *= .9;
     }
     if (mode === 'orbit') {
-      const outerReach = 34 + Math.min(88, height * .11);
-      const radius = Math.max(34, Math.min(width < 700 ? 105 : 130, Math.min(width, height) / 2 - outerReach));
+      const mobileOuterReach = 34 + maxBarLength;
+      const radius = mobile ? Math.max(34, Math.min(105, Math.min(width, height) / 2 - mobileOuterReach)) : desktopRadius;
       drawOrbit(width, height, cx, cy, radius, energy, playing);
     } else drawSpectrum(width, height, cx, cy, energy, playing);
   }
