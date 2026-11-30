@@ -667,7 +667,7 @@
         category: 'local',
         src: URL.createObjectURL(file),
         file: file,
-        background: 'https://lilchineseproject.github.io/lil-music-audio/media/backgrounds/images/Events/timetogrow1.webp',
+        background: 'https://lilchineseproject.github.io/lil-music-audio/media/backgrounds/images/Events/timetogrow1.avif',
         art: 'local',
         local: true
       };

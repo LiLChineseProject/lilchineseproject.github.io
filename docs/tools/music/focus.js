@@ -151,7 +151,7 @@
 
   function updateTrackBackground() {
     const track = player.getCurrentTrack();
-    const image = customBackgrounds.get(track.id) || track.background || 'https://lilchineseproject.github.io/lil-music-audio/media/backgrounds/images/Events/timetogrow1.webp';
+    const image = customBackgrounds.get(track.id) || track.background || 'https://lilchineseproject.github.io/lil-music-audio/media/backgrounds/images/Events/timetogrow1.avif';
     background.style.setProperty('--focus-image', 'url(' + JSON.stringify(image) + ')');
     mobileCover.style.setProperty('--focus-image', 'url(' + JSON.stringify(image) + ')');
     artwork.src = image;
