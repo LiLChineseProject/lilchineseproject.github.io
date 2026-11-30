@@ -2,6 +2,13 @@
 const GAME_ASSET_BASE_URL = "https://lilchineseproject.github.io/lil-game-assets/";
 const GAME_MENU_ASSET_DIR = GAME_ASSET_BASE_URL + "assets/game-menu/";
 const GAME_PROFILE_ASSET_DIR = GAME_ASSET_BASE_URL + "assets/game-profiles/";
+// Keep original asset IDs stable for saved covers, outfits, and avatars.
+// The public asset repository serves their compressed AVIF counterparts.
+function gameAssetUrl(source){
+  return typeof source === "string" && source.startsWith(GAME_ASSET_BASE_URL + "assets/")
+    ? source.replace(/\.(?:png|webp|jpe?g)(?=[?#]|$)/i, ".avif")
+    : source;
+}
 const gameProfileOutfitSelection = Object.create(null);
 const gameProfileAvatarSelection = Object.create(null);
 const GAME_PROFILE_OUTFIT_STORAGE_KEY = "lil-guide-profile-outfits-v1";
@@ -109,8 +116,8 @@ function renderHome(){
   const t = gameMenuCopy();
   return `<section class="game-main-menu" lang="${gameMenuLanguage}" aria-labelledby="gameMenuTitle">
     <h1 class="game-menu-screen-title" id="gameMenuTitle">${t.title}</h1>
-    <img class="game-menu-cover" src="${GAME_MENU_ASSET_DIR}${selected}" alt="" width="1920" height="1080" fetchpriority="high">
-    <img class="game-menu-overlay" src="${GAME_MENU_ASSET_DIR}overlay.png?v=2" alt="" width="1920" height="1080">
+    <img class="game-menu-cover" src="${gameAssetUrl(GAME_MENU_ASSET_DIR + selected)}" alt="" width="1920" height="1080" fetchpriority="high">
+    <img class="game-menu-overlay" src="${gameAssetUrl(GAME_MENU_ASSET_DIR + "overlay.png?v=2")}" alt="" width="1920" height="1080">
     <nav class="game-menu-nav" aria-label="${t.nav}">
       <div class="game-menu-vbox">
         <a class="game-menu-link" href="#guide">${t.guide}</a>
@@ -132,7 +139,7 @@ function gameMenuImageChoices(){
   return GAME_MENU_IMAGES.map((file, index) => {
     const name = file.replace(/^dlc\//, "DLC ").replace(/\.png$/i, "");
     return `<button class="game-menu-image-choice${file === selected ? " selected" : ""}" type="button" data-menu-image="${file}" aria-label="${index === 0 ? t.defaultCover : t.switchTo + " " + name}" aria-pressed="${file === selected}">
-      <img src="${GAME_MENU_ASSET_DIR}${file}" alt="" loading="lazy" decoding="async" width="1920" height="1080">
+      <img src="${gameAssetUrl(GAME_MENU_ASSET_DIR + file)}" alt="" loading="lazy" decoding="async" width="1920" height="1080">
     </button>`;
   }).join("");
 }
@@ -145,8 +152,8 @@ function renderGameFinderChoice(){
   return `<div class="finder-mode-grid" aria-label="${gameMenuCopy().finder}">${entries.map(entry => `
     <a class="finder-mode-card" href="${entry.href}" data-finder-mode="${entry.image}">
       <span class="finder-mode-art">
-        <img src="${GAME_ASSET_BASE_URL}assets/finder-modes/${entry.image}" alt="" width="379" height="518" decoding="async">
-        <img class="finder-mode-hover" src="${GAME_ASSET_BASE_URL}assets/finder-modes/${entry.hover}" alt="" width="379" height="518" decoding="async">
+        <img src="${gameAssetUrl(GAME_ASSET_BASE_URL + "assets/finder-modes/" + entry.image)}" alt="" width="379" height="518" decoding="async">
+        <img class="finder-mode-hover" src="${gameAssetUrl(GAME_ASSET_BASE_URL + "assets/finder-modes/" + entry.hover)}" alt="" width="379" height="518" decoding="async">
       </span>
       <span class="finder-mode-label" lang="${gameMenuLanguage}">${entry.label}</span>
     </a>`).join("")}</div>`;
@@ -196,8 +203,8 @@ function renderGameFinderFullMenu(){
   ];
   return `<div class="finder-full-grid" aria-label="${gameMenuLanguage === "zh" ? "列表查询事件分类" : "Event list categories"}">${entries.map(entry => `
     <a class="finder-full-button" href="#finder/full/${entry.key}" aria-label="${entry.label}">
-      <img src="${GAME_ASSET_BASE_URL}assets/finder-full-menu/${entry.image}1.png" alt="" width="1300" height="250" decoding="async">
-      <img class="finder-full-hover" src="${GAME_ASSET_BASE_URL}assets/finder-full-menu/${entry.image}2.png" alt="" width="1300" height="250" decoding="async">
+      <img src="${gameAssetUrl(GAME_ASSET_BASE_URL + "assets/finder-full-menu/" + entry.image + "1.png")}" alt="" width="1300" height="250" decoding="async">
+      <img class="finder-full-hover" src="${gameAssetUrl(GAME_ASSET_BASE_URL + "assets/finder-full-menu/" + entry.image + "2.png")}" alt="" width="1300" height="250" decoding="async">
     </a>`).join("")}</div>`;
 }
 
@@ -205,8 +212,8 @@ function gameTrackerImageLink(href, idle, hover, label, width, height){
   const tag = href ? "a" : "span";
   const target = href ? ` href="${href}"` : ' role="img"';
   return `<${tag} class="game-tracker-image-link"${target} aria-label="${label}">
-    <img src="${GAME_ASSET_BASE_URL}assets/finder-tracker/${idle}" alt="" width="${width}" height="${height}" decoding="async">
-    ${hover ? `<img class="game-tracker-image-hover" src="${GAME_ASSET_BASE_URL}assets/finder-tracker/${hover}" alt="" width="${width}" height="${height}" decoding="async">` : ""}
+    <img src="${gameAssetUrl(GAME_ASSET_BASE_URL + "assets/finder-tracker/" + idle)}" alt="" width="${width}" height="${height}" decoding="async">
+    ${hover ? `<img class="game-tracker-image-hover" src="${gameAssetUrl(GAME_ASSET_BASE_URL + "assets/finder-tracker/" + hover)}" alt="" width="${width}" height="${height}" decoding="async">` : ""}
   </${tag}>`;
 }
 
@@ -238,8 +245,8 @@ function renderGameTrackerPortraits(group){
     const idle = avatar?.idle || `${GAME_ASSET_BASE_URL}assets/finder-tracker/${name}thumb1.png`;
     const hover = avatar?.hover || `${GAME_ASSET_BASE_URL}assets/finder-tracker/${name}thumb2.png`;
     return `<a class="game-tracker-image-link game-tracker-portrait" href="#finder/full/characters/${group}/${name}" aria-label="${label} 个人资料">
-      <img src="${idle}" alt="" width="190" height="190" loading="lazy" decoding="async">
-      <img class="game-tracker-image-hover" src="${hover}" alt="" width="190" height="190" loading="lazy" decoding="async">
+      <img src="${gameAssetUrl(idle)}" alt="" width="190" height="190" loading="lazy" decoding="async">
+      <img class="game-tracker-image-hover" src="${gameAssetUrl(hover)}" alt="" width="190" height="190" loading="lazy" decoding="async">
     </a>`;
   }).join("")}</div>`;
 }
@@ -257,20 +264,20 @@ function renderGameCharacterProfile(name){
   const outfitX = buttonLayout.xalign * 100;
   const outfitY = buttonLayout.yalign * 100;
   const outfitFont = buttonLayout.fontSize / 19.2;
-  const eventIdle = GAME_PROFILE_ASSET_DIR + profile.events.idle;
-  const eventHover = GAME_PROFILE_ASSET_DIR + profile.events.hover;
-  const genericIdle = GAME_PROFILE_ASSET_DIR + profile.generic.idle;
-  const genericHover = GAME_PROFILE_ASSET_DIR + profile.generic.hover;
+  const eventIdle = gameAssetUrl(GAME_PROFILE_ASSET_DIR + profile.events.idle);
+  const eventHover = gameAssetUrl(GAME_PROFILE_ASSET_DIR + profile.events.hover);
+  const genericIdle = gameAssetUrl(GAME_PROFILE_ASSET_DIR + profile.generic.idle);
+  const genericHover = gameAssetUrl(GAME_PROFILE_ASSET_DIR + profile.generic.hover);
   const phone = DATA.contacts.find(contact => contact.name.toLowerCase() === name)?.cond || "暂无记录";
   const invite = DATA.invites.find(entry => entry.name.toLowerCase() === name)?.cond || "暂无记录";
   const messages = typeof GAME_PHONE_DATA !== "undefined" ? GAME_PHONE_DATA[name] || [] : [];
   return `<section class="game-character-profile" data-profile="${name}" lang="${gameMenuLanguage}" style="--profile-accent:${profile.accent};--profile-matte:rgb(${matte} ${matte} ${matte});--outfit-left:${outfitX}%;--outfit-shift:-${outfitX}%;--outfit-top:${outfitY}%;--outfit-rise:-${outfitY}%;--outfit-font:${outfitFont}cqw" aria-label="${label} 个人资料">
-    <img class="game-profile-background" src="${GAME_PROFILE_ASSET_DIR}${selected}" alt="" width="1920" height="1080" fetchpriority="high">
+    <img class="game-profile-background" src="${gameAssetUrl(GAME_PROFILE_ASSET_DIR + selected)}" alt="" width="1920" height="1080" fetchpriority="high">
     <div class="game-profile-sidebar-matte" aria-hidden="true"></div>
     <div class="game-profile-replay-cutout" aria-hidden="true"></div>
     <div class="game-profile-controls">
       <button class="game-profile-outfit" type="button" data-profile-outfit="${name}" aria-label="更改个人资料服装，当前 ${escAttr(current?.label || "默认")}">更改个人资料服装</button>
-      ${avatarChoices.length > 1 ? `<button class="game-profile-avatar-toggle" type="button" data-profile-avatar="${name}" aria-label="更改头像"><span>更改头像</span><img src="${currentAvatar.idle}" alt="" width="190" height="190" decoding="async"></button>` : ""}
+      ${avatarChoices.length > 1 ? `<button class="game-profile-avatar-toggle" type="button" data-profile-avatar="${name}" aria-label="更改头像"><span>更改头像</span><img src="${gameAssetUrl(currentAvatar.idle)}" alt="" width="190" height="190" decoding="async"></button>` : ""}
     </div>
     ${gameFinderNav("characters", "game-profile-navigation")}
     <nav class="game-profile-bottom-nav" aria-label="返回与语言">
@@ -289,13 +296,13 @@ function renderGameCharacterProfile(name){
     <div class="game-profile-contact-row" aria-label="${label} 联系方式与短信">
       <div class="game-profile-contact-block"><span>电话获取</span><p>${linkifyGuide(phone)}</p></div>
       <div class="game-profile-contact-block"><span>邀请条件</span><p>${linkifyGuide(invite)}</p></div>
-      ${messages.length ? `<a class="game-profile-phone-entry" href="#finder/full/characters/${profile.group}/${name}/messages" aria-label="查看 ${label} 的 ${messages.length} 条短信获取方式"><img src="${GAME_ASSET_BASE_URL}assets/game-phone/phonenotif.png" alt="" width="116" height="206"><span>${messages.length} 条短信</span></a>` : `<div class="game-profile-phone-empty" aria-label="暂无短信记录"><img src="${GAME_ASSET_BASE_URL}assets/game-phone/phoneblank.png" alt="" width="116" height="206"></div>`}
+      ${messages.length ? `<a class="game-profile-phone-entry" href="#finder/full/characters/${profile.group}/${name}/messages" aria-label="查看 ${label} 的 ${messages.length} 条短信获取方式"><img src="${gameAssetUrl(GAME_ASSET_BASE_URL + "assets/game-phone/phonenotif.png")}" alt="" width="116" height="206"><span>${messages.length} 条短信</span></a>` : `<div class="game-profile-phone-empty" aria-label="暂无短信记录"><img src="${gameAssetUrl(GAME_ASSET_BASE_URL + "assets/game-phone/phoneblank.png")}" alt="" width="116" height="206"></div>`}
     </div>
     <a class="game-profile-entry game-profile-events" href="#finder/full/characters/${profile.group}/${name}/events" aria-label="查看 ${label} 事件列表">
       <img src="${eventIdle}" alt="" width="355" height="200" decoding="async">
       <img class="game-profile-entry-hover" src="${eventHover}" alt="" width="355" height="200" decoding="async">
     </a>
-    <img class="game-profile-generic-heading" src="${GAME_PROFILE_ASSET_DIR}${profile.generic.heading}" alt="" aria-hidden="true" width="355" height="108" decoding="async">
+    <img class="game-profile-generic-heading" src="${gameAssetUrl(GAME_PROFILE_ASSET_DIR + profile.generic.heading)}" alt="" aria-hidden="true" width="355" height="108" decoding="async">
     <a class="game-profile-entry game-profile-generic" href="#finder/full/characters/${profile.group}/${name}/daily" aria-label="查看 ${label} 的日常提升">
       <img src="${genericIdle}" alt="" width="355" height="200" decoding="async">
       <img class="game-profile-entry-hover" src="${genericHover}" alt="" width="355" height="200" decoding="async">
@@ -686,8 +693,8 @@ function renderGamePage(content, view){
   const secondLevel = ["guide", "about", "feedback", "otherPages", "finderChoice", "picker", "search"].includes(view.type);
   const back = gamePageBack(view);
   return `<section class="game-secondary-menu game-view-${view.type}${fullFinder ? " game-full-finder" : ""}" lang="${gameMenuLanguage}" aria-labelledby="gamePageTitle">
-    <img class="game-page-cover" src="${GAME_MENU_ASSET_DIR}${selectedGameMenuImage()}" alt="" width="1920" height="1080">
-    <img class="game-page-overlay" src="${GAME_MENU_ASSET_DIR}game-menu-overlay.png" alt="" width="1920" height="1080">
+    <img class="game-page-cover" src="${gameAssetUrl(GAME_MENU_ASSET_DIR + selectedGameMenuImage())}" alt="" width="1920" height="1080">
+    <img class="game-page-overlay" src="${gameAssetUrl(GAME_MENU_ASSET_DIR + "game-menu-overlay.png")}" alt="" width="1920" height="1080">
     <h1 class="game-page-title" id="gamePageTitle">${title}</h1>
     ${listQueryPage ? gameFinderNav(gameFinderActive(view)) : subNav ? gameFinderSubNav(view) : gamePageNav(active, "game-page-nav", secondLevel)}
     <nav class="game-page-bottom-nav${secondLevel ? " game-page-bottom-nav-single" : ""}" aria-label="${secondLevel ? t.back : (gameMenuLanguage === "zh" ? "返回与语言" : "Return and Language")}">
@@ -766,7 +773,7 @@ document.addEventListener("click", event => {
     gameProfileAvatarSelection[name] = nextIndex;
     gameSaveProfileAvatars();
     const preview = avatar.querySelector("img");
-    if(preview) preview.src = choices[nextIndex].idle;
+    if(preview) preview.src = gameAssetUrl(choices[nextIndex].idle);
     return;
   }
   const outfit = event.target.closest("[data-profile-outfit]");
@@ -780,7 +787,7 @@ document.addEventListener("click", event => {
     gameProfileOutfitSelection[name] = next.file;
     gameSaveProfileOutfits();
     const background = outfit.closest(".game-character-profile")?.querySelector(".game-profile-background");
-    if(background) background.src = GAME_PROFILE_ASSET_DIR + next.file;
+    if(background) background.src = gameAssetUrl(GAME_PROFILE_ASSET_DIR + next.file);
     outfit.closest(".game-character-profile")?.style.setProperty("--profile-matte", `rgb(${next.matte} ${next.matte} ${next.matte})`);
     outfit.setAttribute("aria-label", `更改个人资料服装，当前 ${next.label}`);
     return;
@@ -802,7 +809,7 @@ document.addEventListener("click", event => {
     if(!GAME_MENU_IMAGES.includes(file)) return;
     gameMenuImageSelection = file;
     try { localStorage.setItem(GAME_MENU_STORAGE_KEY, file); } catch(err) { /* Session-only choice. */ }
-    document.querySelectorAll(".game-menu-cover, .game-page-cover").forEach(cover => { cover.src = GAME_MENU_ASSET_DIR + file; });
+    document.querySelectorAll(".game-menu-cover, .game-page-cover").forEach(cover => { cover.src = gameAssetUrl(GAME_MENU_ASSET_DIR + file); });
     document.querySelectorAll("[data-menu-image]").forEach(choice => {
       const selected = choice.dataset.menuImage === file;
       choice.classList.toggle("selected", selected);
@@ -815,8 +822,8 @@ document.addEventListener("click", event => {
 
 document.addEventListener("error", event => {
   if(!event.target.classList?.contains("game-menu-cover") && !event.target.classList?.contains("game-page-cover")) return;
-  if(event.target.src.endsWith("/" + GAME_MENU_DEFAULT)) return;
+  if(event.target.src === gameAssetUrl(GAME_MENU_ASSET_DIR + GAME_MENU_DEFAULT)) return;
   try { localStorage.removeItem(GAME_MENU_STORAGE_KEY); } catch(err) {}
   gameMenuImageSelection = GAME_MENU_DEFAULT;
-  event.target.src = GAME_MENU_ASSET_DIR + GAME_MENU_DEFAULT;
+  event.target.src = gameAssetUrl(GAME_MENU_ASSET_DIR + GAME_MENU_DEFAULT);
 }, true);
