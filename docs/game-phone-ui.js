@@ -29,8 +29,8 @@ function gamePhoneCard(message, name, index){
   const profile = GAME_PROFILE_DATA[name];
   const href = `#finder/full/characters/${profile.group}/${name}/messages/${index + 1}`;
   const method = gamePhoneConditionParts(message, name);
-  const artwork = message.idleArt ? `<img class="game-phone-card-art game-phone-card-art-idle" src="${escAttr(message.idleArt)}" alt="" width="400" height="612" loading="lazy" decoding="async">
-    <img class="game-phone-card-art game-phone-card-art-hover" src="${escAttr(message.hoverArt)}" alt="" width="400" height="612" loading="lazy" decoding="async">` : "";
+  const artwork = message.idleArt ? `<img class="game-phone-card-art game-phone-card-art-idle" src="${escAttr(gameAssetUrl(message.idleArt))}" alt="" width="400" height="612" loading="lazy" decoding="async">
+    <img class="game-phone-card-art game-phone-card-art-hover" src="${escAttr(gameAssetUrl(message.hoverArt))}" alt="" width="400" height="612" loading="lazy" decoding="async">` : "";
   return `<a class="game-phone-message-card${artwork ? " game-phone-message-card--art" : ""}" href="${href}" aria-label="查看 ${gamePhoneCharacterLabel(name)} 第 ${index + 1} 条短信的获取方法" style="--phone-card-index:${index % 3}">
     ${artwork || `<span class="game-phone-card-mark" aria-hidden="true">✦</span>
     <span class="game-phone-card-number">${count}</span>
